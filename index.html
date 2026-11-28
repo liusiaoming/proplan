@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="config.js"></script>
+<script>window.fbReady=new Promise(r=>window.__fbResolve=r);</script>
+<title>Pro Plan：Stephany</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 專業、安靜、像一份運動員管理儀表板
+   IDEA: 教練的計畫表：一眼看到「現在、目標、下一步」
+   PICTURE: 總覽頁的 4 個數字＋12 格路線圖
+   COLOUR and TYPE: 白底黑字、只用一個球場藍；Plus Jakarta Sans＋Noto Sans
+   LAYOUT: 頂部標題與語言切換 → 4 個分頁 → 每頁只放一件事 */
+:root{--ff:"Plus Jakarta Sans","Noto Sans TC","Noto Sans JP",system-ui,sans-serif;color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e1116);--ink:light-dark(#111827,#e6e8eb);--mute:light-dark(#6b7280,#9aa3ae);
+--line:light-dark(#e5e7eb,#262b33);--soft:light-dark(#f6f7f9,#161a20);--acc:light-dark(#1f5fa8,#6aa6f5);--accs:light-dark(#eaf1fb,#16243a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Plus Jakarta Sans","Noto Sans TC","Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
+:lang(ja) body,html:lang(ja) body{font-family:"Plus Jakarta Sans","Noto Sans JP","Noto Sans TC",system-ui,sans-serif}
+.wrap{max-width:1040px;margin:0 auto;padding:0 max(4vw,16px)}
+h1,h2,h3{margin:0;line-height:1.2;text-wrap:balance}
+h1{font-size:clamp(22px,3vw,28px);font-weight:700}
+h2{font-size:22px;font-weight:700;margin-bottom:6px}
+h3{font-size:16px;font-weight:700}
+.muted,.note{color:var(--mute)}.note{font-size:13px}
+header{padding:22px 0 14px}
+.hd{display:flex;gap:16px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+.hd p{margin:4px 0 0;font-size:14px;color:var(--mute)}.hd p:empty{display:none}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;flex:none}
+.seg button{min-width:48px;min-height:40px;border:0;background:transparent;color:var(--ink);font:600 14px var(--ff);font-family:inherit;cursor:pointer}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.tabs{display:flex;gap:4px;overflow-x:auto}
+.tabs a{flex:none;padding:12px 14px;min-height:48px;color:var(--mute);text-decoration:none;font-weight:600;border-bottom:2px solid transparent}
+.tabs a[aria-current=page]{color:var(--ink);border-color:var(--acc)}
+main.wrap{padding-top:24px;padding-bottom:64px}
+.view{display:none}.view.on{display:block}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.kpi{border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.kpi span{display:block;font-size:13px;color:var(--mute)}
+.kpi b{display:block;font-size:clamp(22px,3vw,30px);font-weight:700;line-height:1.25;margin-top:2px}
+.kpi small{font-size:13px;color:var(--mute)}
+.kpi.next b{font-size:17px;line-height:1.35;margin-top:6px}
+@media(max-width:760px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.sec{margin-top:32px}
+.sec>header,.sh{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;padding:0;margin-bottom:12px}
+.road{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px}
+@media(max-width:760px){.road{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.cell{border:1px solid var(--line);border-radius:10px;padding:10px 8px;text-align:left;background:var(--bg);color:var(--ink);font:inherit;cursor:pointer;min-height:84px}
+.cell .m{font-size:12px;color:var(--mute)}
+.cell .v{font-size:17px;font-weight:700;display:block;margin-top:2px}
+.cell .p{font-size:11px;color:var(--mute);display:block;line-height:1.3}
+.cell.cur{border-color:var(--acc);background:var(--accs)}
+.cell.cur .m{color:var(--acc);font-weight:700}
+.cell .fly{float:right;font-size:12px}
+.fig{position:relative;height:240px;border:1px solid var(--line);border-radius:12px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.two{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:20px}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+label{font-size:13px;color:var(--mute);display:block;margin-bottom:4px}
+input[type=number],input[type=date],textarea{font:16px var(--ff);font-family:inherit;width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+textarea{min-height:96px;resize:vertical}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>div{flex:1 1 140px}
+.btn{min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);font:600 15px var(--ff);font-family:inherit;cursor:pointer}
+.btn.g{background:transparent;color:var(--ink);border-color:var(--line)}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+ul.plain{list-style:none;margin:10px 0 0;padding:0;font-size:14px}
+ul.plain li{padding:6px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between}
+ul.plain li span:last-child{font-variant-numeric:tabular-nums;font-weight:600}
+.mnav{display:flex;align-items:center;gap:8px}
+.mnav button{width:44px;height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font-size:18px;cursor:pointer}
+.mnav strong{font-size:18px;min-width:9em;text-align:center}
+.tag{display:inline-block;font-size:12px;padding:2px 10px;border-radius:99px;background:var(--soft);color:var(--mute);font-weight:600}
+.tag.a{background:var(--accs);color:var(--acc)}
+.lead{margin:6px 0 0;max-width:68ch}
+.wks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:20px 0 12px}
+@media(max-width:560px){.wks{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.wks button{min-height:56px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;cursor:pointer;text-align:left;padding:8px 12px}
+.wks button small{display:block;font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wks button[aria-pressed=true]{border-color:var(--acc);background:var(--accs)}
+.wks button b{font-size:14px}
+.focus{background:var(--soft);border-radius:12px;padding:14px 16px;margin-bottom:12px}
+.focus p{margin:4px 0 0;font-size:15px}
+.list{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.li{display:grid;grid-template-columns:3.2em minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 14px;border-top:1px solid var(--line)}
+.li:first-child{border-top:0}
+.li .d{font-weight:700}
+.li .s{font-weight:600}.li .s small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.ck{display:flex;gap:6px}
+.ck button{min-height:40px;min-width:64px;padding:4px 10px;border:1px solid var(--line);border-radius:99px;background:var(--bg);color:var(--mute);font:600 13px var(--ff);font-family:inherit;cursor:pointer;white-space:nowrap}
+.ck button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+@media(max-width:560px){.li{grid-template-columns:2.6em minmax(0,1fr)}.ck{grid-column:2}}
+.prog{height:6px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:8px}.prog i{display:block;height:100%;background:var(--acc)}
+.chk label{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-top:1px solid var(--line);font-size:15px;color:var(--ink);margin:0;cursor:pointer}
+.chk label:first-child{border-top:0}
+.chk input{width:20px;height:20px;flex:none;margin-top:2px;accent-color:var(--acc)}
+.chk .x{text-decoration:line-through;color:var(--mute)}
+.chips{display:flex;gap:6px;margin:16px 0 12px;flex-wrap:wrap}
+.chips button{min-height:40px;padding:4px 14px;border:1px solid var(--line);border-radius:99px;background:var(--bg);color:var(--ink);font:600 14px var(--ff);font-family:inherit;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+details.it{border-top:1px solid var(--line)}
+details.it:first-child{border-top:0}
+details.it summary{display:grid;grid-template-columns:7.5em minmax(0,1fr) auto;gap:12px;align-items:center;padding:14px;cursor:pointer;list-style:none;min-height:56px}
+details.it summary::-webkit-details-marker{display:none}
+details.it summary .w{font-weight:700;font-variant-numeric:tabular-nums;font-size:14px}
+details.it summary .n small{display:block;color:var(--mute);font-size:13px}
+details.it[open] summary{background:var(--soft)}
+details.it dl{display:grid;grid-template-columns:7em minmax(0,1fr);gap:8px 14px;margin:0;padding:12px 14px 16px;font-size:15px}
+details.it dt{color:var(--mute)}details.it dd{margin:0}
+details.it .x{text-decoration:line-through;color:var(--mute)}
+@media(max-width:560px){details.it summary{grid-template-columns:minmax(0,1fr) auto}details.it summary .w{grid-column:1/-1;margin-bottom:-8px}details.it dl{grid-template-columns:minmax(0,1fr);gap:2px}details.it dd{margin-bottom:8px}}
+.sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media(max-width:560px){.sum{gap:6px}.sum .kpi{padding:10px}.sum .kpi b{font-size:16px}.sum .kpi span{font-size:11px}}
+.cdone{display:flex;gap:10px;align-items:center;padding:0 14px 16px;margin:0;color:var(--ink);font-size:15px;cursor:pointer}
+.cdone input{width:20px;height:20px;accent-color:var(--acc)}
+ul.dots{margin:0;padding:12px 14px 16px 34px;font-size:15px}
+.hl{color:var(--acc);font-weight:700}
+.must{border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:12px;padding:14px 16px;margin-top:18px}
+.mh{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.mstats{display:grid;grid-template-columns:auto minmax(0,1fr);gap:24px;margin:10px 0 4px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.mstats span{display:block;font-size:12px;color:var(--mute)}.mstats b{font-size:26px;line-height:1.2}.mstats b.sm{font-size:16px;display:block;margin-top:6px}
+.must .chk label{padding:10px 0}.must .chk label:first-child{border-top:0}
+.focus h3{margin-top:2px;font-size:18px}
+.li .hr{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+.li.ok{background:var(--accs)}
+.li{grid-template-columns:3.2em minmax(0,1fr) auto auto}
+@media(max-width:560px){.li{grid-template-columns:2.6em minmax(0,1fr) auto}.li .ck{grid-column:2/-1}}
+.n.o{font-weight:700}.n.o small{font-weight:400}.n em{font-style:normal;color:var(--ink);font-weight:400}
+.path{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.path li{border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-weight:600;font-size:14px;line-height:1.35;display:flex;gap:8px;align-items:flex-start}
+.path li span{flex:none;width:22px;height:22px;border-radius:99px;background:var(--acc);color:#fff;font-size:12px;display:grid;place-items:center}
+.path li:last-child{border-color:var(--acc);background:var(--accs)}
+@media(max-width:560px){.path{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.madd{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;gap:8px;margin-top:10px;align-items:center}
+.madd input{font:16px var(--ff);font-family:inherit;width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.madd .row{flex-wrap:nowrap}.madd label.btn{display:inline-flex;align-items:center;margin:0;color:var(--ink);font-size:15px}
+@media(max-width:760px){.madd{grid-template-columns:minmax(0,1fr)}}
+.mlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
+.mi{border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:0;font-size:14px}
+.mi.lk{grid-column:1/-1;display:flex;gap:12px;align-items:center;padding:10px 12px;flex-wrap:wrap}
+.mi.lk a{color:var(--acc);font-weight:700;text-decoration:none}
+.mi.ph img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:var(--soft)}
+.mi figcaption{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:6px 10px;font-size:13px}
+.mdel{margin-left:auto;border:0;background:none;color:var(--mute);font:13px var(--ff);font-family:inherit;cursor:pointer;min-height:32px}
+.pros{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:760px){.pros{grid-template-columns:minmax(0,1fr)}}
+.pc{border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.pt{display:flex;justify-content:space-between;align-items:center;gap:8px}.pt b{font-size:17px}
+.pc blockquote{margin:0;padding-left:12px;border-left:3px solid var(--acc);font-size:17px;font-weight:600;line-height:1.45}
+.pc .ps{margin:0;font-size:15px}
+.pc .pa{margin:0;font-size:14px;background:var(--soft);border-radius:8px;padding:8px 10px}
+.pc .pa span{display:block;font-size:12px;color:var(--mute);font-weight:600}
+.psrc{margin-top:auto;font-size:13px;color:var(--mute);text-decoration:none}
+.mg{display:flex;gap:10px;align-items:center;font-size:18px}
+.mg span{width:26px;height:26px;border-radius:99px;background:var(--acc);color:#fff;font-size:13px;display:grid;place-items:center;flex:none}
+.pc .pa ol{margin:4px 0 0;padding-left:18px}.pc .pa li{margin:2px 0}
+.pc.dn{border-color:var(--acc)}
+.pf{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:auto}
+.pf .psrc{margin-top:0}
+.mxw{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+.mx{border-collapse:collapse;width:100%;font-size:14px}
+.mx th,.mx td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}
+.mx tbody tr:last-child th,.mx tbody tr:last-child td{border-bottom:0}
+.mx tbody th{text-align:left;font-weight:600;padding-left:12px;position:sticky;left:0;background:var(--bg)}
+.mx thead th{font-size:12px;color:var(--mute);font-weight:600;vertical-align:bottom;height:44px}
+.mx thead th span{display:inline-block;max-width:5.5em;white-space:normal;line-height:1.2}
+.mx .on{background:var(--accs)}.mx thead th.on{color:var(--acc)}
+.mx i{display:inline-block;width:22px;height:22px;border-radius:5px;vertical-align:middle}
+.l0{background:transparent}.l1{background:light-dark(#dbe7f6,#1d3352)}.l2{background:light-dark(#7aa6dc,#3d6aa8)}.l3{background:var(--acc)}
+.mx td.cur{border-left:1px solid var(--line)}
+.mx td.cur button{min-width:52px;min-height:36px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:700 15px var(--ff);font-family:inherit;cursor:pointer}
+.mx td.cur small{font-weight:400;color:var(--mute);font-size:11px}
+.mxl{display:flex;gap:16px;margin-top:8px;font-size:13px;color:var(--mute)}
+.mxl span{display:flex;gap:6px;align-items:center}.mxl i{display:inline-block;width:14px;height:14px;border-radius:3px}
+@media(max-width:560px){.mx{font-size:13px}.mx i{width:16px;height:16px}.mx thead th span{max-width:3.2em;font-size:11px}}
+.gwrap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}
+@media(max-width:760px){.gwrap{grid-template-columns:minmax(0,1fr)}}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.gc{aspect-ratio:1;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;padding:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:2px;line-height:1.3;font-size:14px;position:relative}
+button.gc{cursor:pointer}
+.gc b{font-size:16px}.gc small{font-size:12px;color:var(--mute)}
+.gc.goal{background:var(--ink);color:var(--bg);border-color:var(--ink)}.gc.goal small{color:inherit;opacity:.8}.gc.goal b{font-size:15px}
+.gc.goal.sm{background:var(--acc);border-color:var(--acc);color:#fff}
+.gc.pil.sel{border:2px solid var(--acc);background:var(--accs)}
+.gbar{width:70%;height:4px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:4px}.gbar i{display:block;height:100%;background:var(--acc)}
+.gc.act{font-size:13px}.gc.act.dn{background:var(--accs);border-color:var(--acc)}
+.gc .ok{position:absolute;top:4px;right:6px;color:var(--acc);font-weight:700;font-size:13px}
+@media(max-width:560px){.gc{padding:4px;font-size:12px}.gc b{font-size:14px}.gc.act{font-size:11.5px}}
+.tt{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+#ath{font:700 clamp(22px,3vw,28px)/1.2 var(--ff);font-family:inherit;color:var(--acc);background:transparent;border:0;border-bottom:2px dashed var(--line);padding:0 24px 0 2px;cursor:pointer;appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 12px) 55%,calc(100% - 6px) 55%;background-size:6px 6px;background-repeat:no-repeat;min-height:44px}
+#ath option{color:#111;font-size:16px}
+.addf{display:flex;gap:8px;flex-basis:100%;order:3}.addf[hidden]{display:none}
+.addf input{font:16px var(--ff);font-family:inherit;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);flex:1;max-width:260px}
+.skg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:start}
+@media(max-width:860px){.skg{grid-template-columns:minmax(0,1fr)}}
+.skc{border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.skc.l3c{border-color:var(--acc);border-width:2px;background:var(--accs)}
+.skh{display:flex;flex-direction:column;margin-bottom:6px}.skh b{font-size:16px}.skh span{font-size:12px;color:var(--mute)}
+.l3c .skh b{color:var(--acc)}
+.sk{display:grid;grid-template-columns:minmax(0,1fr) auto 1.4em;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}
+.skh+.sk{border-top:0}
+.skn{font-weight:600;font-size:15px}
+.skb{display:flex;gap:3px}.skb button{width:22px;height:22px;border-radius:5px;border:1px solid var(--line);background:var(--bg);padding:0;cursor:pointer}
+.skb button.on{background:var(--acc);border-color:var(--acc)}
+.skv{font-weight:700;font-variant-numeric:tabular-nums;text-align:right}
+#mxPh button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.gc.act.cur{outline:2px solid var(--ink);outline-offset:1px}
+.gdet{border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:12px;padding:14px 16px;margin-top:12px}
+.gdh{display:flex;gap:6px;margin-bottom:6px}.gdet h3{font-size:18px;margin-bottom:6px}
+.gdet dl{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:6px 12px;margin:0 0 12px;font-size:15px}.gdet dt{color:var(--mute)}.gdet dd{margin:0}
+.who{display:flex;gap:10px;align-items:center;font-size:13px;color:var(--mute);flex-wrap:wrap}.who[hidden]{display:none}
+.lnk{border:0;background:none;color:var(--acc);font:600 13px var(--ff);cursor:pointer;min-height:36px;padding:0 4px}
+.mem{border:2px solid var(--acc);border-radius:12px;padding:16px;margin-bottom:24px}.mem[hidden]{display:none}
+.mem select{font:16px var(--ff);padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.mem input{font:16px var(--ff);width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+#gate{position:fixed;inset:0;z-index:50;background:var(--bg);display:grid;place-items:center;padding:24px;text-align:center}
+#gate[hidden]{display:none}#gate .box{max-width:380px}#gate h1{font-size:30px;margin-bottom:8px}#gate p{color:var(--mute);margin:8px 0 20px}
+.gbtn{display:inline-flex;gap:10px;align-items:center;min-height:48px;padding:10px 20px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:600 16px var(--ff);cursor:pointer}
+</style>
+</head>
+<body>
+<div id="gate"><div class="box"><h1>Pro Plan</h1><p id="gMsg">請用 Google 帳號登入<br>Sign in with Google・Googleでログイン</p><button class="gbtn" id="gBtn" hidden><svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.1C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.7 6c4.5-4.2 6.9-10.3 6.9-17.7z"/><path fill="#FBBC05" d="M10.6 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.7-6c-2.1 1.4-4.9 2.3-8.2 2.3-6.2 0-11.5-4.1-13.4-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg><span>Google 登入</span></button><p class="note" id="gNote"></p></div></div>
+<header><div class="wrap hd">
+<div class="tt"><h1>Pro Plan：</h1><select id="ath" aria-label="athlete"></select></div>
+<form class="addf" id="addF" hidden><input id="addN" maxlength="30" required><button class="btn" type="submit" id="addOk"></button><button class="btn g" type="button" id="addX"></button></form>
+<div class="who" id="who" hidden><span id="whoE"></span><button class="lnk" id="memB" hidden></button><button class="lnk" id="outB"></button></div>
+<div class="seg" id="lang"><button data-l="zh">中</button><button data-l="en">EN</button><button data-l="ja">日</button></div>
+</div></header>
+<nav><div class="wrap tabs" id="tabs"></div></nav>
+
+<main class="wrap">
+<section class="mem" id="mem" hidden><div class="sh"><h2 id="memT"></h2><button class="btn g" id="memX"></button></div><p class="note" id="memN"></p>
+<form class="row" id="memF"><div><input type="email" id="memE" required placeholder="name@gmail.com"></div><select id="memR"></select><button class="btn" type="submit" id="memAdd"></button></form>
+<div class="list" id="memL" style="margin-top:12px"></div></section>
+<section class="view" id="v-overview">
+<div class="kpis" id="kpis"></div>
+<div class="sec"><div class="sh"><h2 id="t_road"></h2><span class="note" id="t_roadNote"></span></div><div class="road" id="road"></div></div>
+<div class="sec"><div class="sh"><h2 id="mxT"></h2></div><p class="note" id="mxNote" style="margin:-6px 0 10px"></p><div class="chips" id="mxPh" style="margin-top:4px"></div><div class="skg" id="mx"></div><p class="note" id="mxl"></p></div>
+<div class="sec"><div class="sh"><h2 id="t_log"></h2><span class="note" id="t_chartNote"></span></div>
+<div class="two"><div class="fig" id="chart"></div>
+<div><div class="row"><div><label for="dDate" id="t_date"></label><input type="date" id="dDate"></div><div><label for="dVal" id="t_val"></label><input type="number" id="dVal" step="0.001" min="2" max="8" placeholder="3.500"></div></div>
+<div class="row" style="margin-top:10px"><button class="btn" id="dAdd"></button><button class="btn g" id="dUndo"></button></div>
+<ul class="plain" id="dList"></ul>
+<p style="margin:14px 0 0"><button class="btn g" id="share"></button> <span class="note" id="shareMsg" role="status"></span></p>
+<p class="note" id="sync" role="status"></p></div></div></div>
+</section>
+
+<section class="view" id="v-goals">
+<h2 id="gT"></h2><p class="lead muted" id="gLead"></p>
+<div class="gwrap sec" style="margin-top:18px"><div class="grid3" id="gMain"></div><div><div class="grid3" id="gSub"></div><p class="note" id="gHint" style="margin-top:8px"></p><div class="gdet" id="gDet"></div></div></div>
+</section>
+
+<section class="view" id="v-training"><div id="train"></div></section>
+
+<section class="view" id="v-mind">
+<p class="lead" id="mindLead"></p>
+<div id="mindList"></div>
+<p class="note" id="mindNote"></p>
+</section>
+
+<section class="view" id="v-events">
+<ol class="path" id="path"></ol><p class="note" id="pathNote" style="margin:8px 0 0"></p>
+<div class="sum sec" id="sum" style="margin-top:16px"></div>
+<div class="chips" id="chips"></div>
+<div class="list" id="trips"></div>
+<div class="list" style="margin-top:12px"><details class="it"><summary><span class="w">✓</span><span class="n" id="t_chk"></span><span></span></summary><ul class="dots" id="chkList"></ul></details></div>
+<p class="note" id="t_tripsNote"></p>
+</section>
+
+<section class="view" id="v-pros">
+<p class="lead" id="prosLead"></p>
+<div class="pros sec" id="prosList" style="margin-top:16px"></div>
+<p class="note" id="prosNote"></p>
+</section>
+
+<section class="view" id="v-coach">
+<p class="lead" id="t_coachLead"></p>
+<div class="list sec" id="coachList" style="margin-top:16px"></div>
+<p class="note" id="t_coachNote"></p>
+</section>
+</main>
+
+<script src="data.js"></script>
+<script>
+{
+const P=window.PLAN,MT=P.meta;
+const EX={zh:{ath:"選手",coa:"教練",wk:"本週課表",wkp:(a,b)=>`${a} / ${b} 已確認`,ckHelp:"選手完成後按「選手」，教練確認後按「教練」。兩人都會即時看到。",k5:"本週課表",must:"本月要達成",wfocus:"本週重點",path:["台灣累積 DUPR","亞洲業餘組","PPA Asia 125 積分","職業資格賽"],pathNote:"職業組入選先看 PPA 積分，沒積分才看 DUPR。",goalL:"目標",none:"本月無",addAth:"＋ 新增人員",addPh:"輸入姓名",addOk:"新增",cancel:"取消",gT:"目標九宮格（大谷翔平式）",gLead:"大谷翔平高中時用的曼陀羅九宮格：中間寫一個大目標，周圍 8 個必要條件，每個條件再拆成 8 個每天做得到的行動。點任一格看怎麼做，做到了就標記完成。",gTap:"點左邊支柱切換，點右邊任一格看怎麼做與達成標準",gHow:"怎麼做",gOk:"達成標準",gMark:"標記完成",gUndo:"取消完成",gNext:"下一項",gDone:"已完成",mx:"技術重點",mxNote:"選一個階段，看這段時間要練哪些技術。藍色條是教練評的目前程度（1–5），點格子就能改，雙方同步。",mxL:["主練","加強","維持"],mxCur:"目前",mxOff:"這階段暫不練",mxD:["這階段花最多時間","每週固定練","偶爾複習就好"],tabNames:["總覽","九宮格","訓練","心理","比賽","教練","高手怎麼說"],mindLead:"頂尖運動員在緊張時與平時做的心理訓練。分三類：比賽中、賽前、平時。練熟了就勾選，雙方同步。",mg:["比賽中（緊張時）","賽前","平時"],when:"何時用",how:"怎麼做",mastered:"已練熟",mindNote:"內容整理自運動心理學研究與報導；如有焦慮困擾，建議諮詢運動心理師。",tabPros:"高手怎麼說",prosLead:"頂尖選手在訪談、Podcast 裡說過的重點，以及可以怎麼用在 Stephany 的訓練。",apply:"給 Stephany",srcL:"來源",prosNote:"英文為原文節錄；說明為重點整理。完整內容請點來源。",help:"練完按「選手」，教練確認按「教練」，雙方即時同步。",media:"本週影片與照片",urlPh:"貼上 YouTube 或 Google Drive 連結",notePh2:"註記，例如 12:30 第三拍失誤",addLink:"新增連結",addPhoto:"上傳照片",upl:"上傳中…",tooBig:"照片需小於 20 MB；影片請上傳 YouTube 或 Drive 再貼連結",badUrl:"請貼 https:// 開頭的連結",needSync:"登入後才能存影片與照片",noPhoto:"照片上傳尚未開通（需 Firebase Blaze 方案），請先貼相簿或影片連結",mEmpty:"本週還沒有影片或照片",del:"刪除",video:"影片"},
+en:{ath:"Athlete",coa:"Coach",wk:"This week's sessions",wkp:(a,b)=>`${a} / ${b} confirmed`,ckHelp:"Athlete taps “Athlete” when done; coach taps “Coach” to confirm. Both see it live.",k5:"This week",must:"This month's targets",wfocus:"Week focus",path:["Build DUPR in Taiwan","Asian amateur events","PPA Asia 125 points","Pro qualifiers"],pathNote:"Pro entry is ranked by PPA points first, then DUPR.",goalL:"Goal",none:"None",addAth:"+ Add athlete",addPh:"Name",addOk:"Add",cancel:"Cancel",gT:"Goal grid (Ohtani style)",gLead:"The mandala chart Shohei Ohtani used in high school: one big goal in the center, 8 requirements around it, each broken into 8 daily actions. Tap a square to see its actions; tick each one once done.",gTap:"Tap a pillar on the left, then any square on the right for how-to and target",gHow:"How",gOk:"Target",gMark:"Mark done",gUndo:"Undo",gNext:"Next",gDone:"Done",mx:"Skill focus",mxNote:"Pick a phase to see which skills to train. The blue bar is the coach's current rating (1–5); tap a block to change it. Synced for both.",mxL:["Main focus","Build","Maintain"],mxCur:"Now",mxOff:"Not trained this phase",mxD:["Most of the time this phase","Every week","Quick review only"],tabNames:["Overview","Goal grid","Training","Mental","Events","Coach","Pro Insights"],mindLead:"What elite athletes do under pressure and day to day. Three groups: in the match, before the match, every day. Tick each one once it's automatic; synced for both.",mg:["In the match (under pressure)","Before the match","Every day"],when:"When",how:"How",mastered:"Mastered",mindNote:"Summarized from sport-psychology research and reporting. For ongoing anxiety, consider a sport psychologist.",tabPros:"Pro Insights",prosLead:"What top players have said in interviews and podcasts, and how to use it in Stephany's training.",apply:"For Stephany",srcL:"Source",prosNote:"Quotes are short excerpts; summaries are paraphrased. Open the source for full context.",help:"Athlete taps “Athlete” when done; coach taps “Coach” to confirm. Synced live.",media:"Videos & photos this week",urlPh:"Paste a YouTube or Google Drive link",notePh2:"Note, e.g. 12:30 third-shot error",addLink:"Add link",addPhoto:"Upload photo",upl:"Uploading…",tooBig:"Photos must be under 20 MB; upload videos to YouTube or Drive and paste the link",badUrl:"Paste a link starting with https://",needSync:"Sign in to save videos and photos",noPhoto:"Photo upload isn't enabled yet (needs the Firebase Blaze plan). Paste an album or video link instead",mEmpty:"No videos or photos this week yet",del:"Delete",video:"Video"},
+ja:{ath:"選手",coa:"コーチ",wk:"今週のメニュー",wkp:(a,b)=>`${a} / ${b} 確認済み`,ckHelp:"選手は終わったら「選手」、コーチは確認したら「コーチ」をタップ。両者にすぐ反映。",k5:"今週のメニュー",must:"今月の達成目標",wfocus:"今週のポイント",path:["台湾でDUPRを上げる","アジアのアマ大会","PPA Asia 125でポイント","プロ予選"],pathNote:"プロ枠はPPAポイント順、ポイントがなければDUPR順。",goalL:"目標",none:"なし",addAth:"＋ 選手を追加",addPh:"名前を入力",addOk:"追加",cancel:"キャンセル",gT:"目標マンダラ（大谷翔平式）",gLead:"大谷翔平が高校時代に使ったマンダラチャート。中心に大目標、周りに8つの要素、各要素を毎日できる8つの行動に分解。マスをタップして確認し、できたらチェック。",gTap:"左の要素を選び、右のマスで「やり方」と「達成基準」を表示",gHow:"やり方",gOk:"達成基準",gMark:"完了にする",gUndo:"取り消す",gNext:"次へ",gDone:"完了",mx:"技術の重点",mxNote:"期を選ぶと、その時期に練習する技術がわかります。青いバーはコーチの現在評価（1〜5）、マスをタップで変更。双方に同期。",mxL:["重点","強化","維持"],mxCur:"現在",mxOff:"この期は練習しない",mxD:["この期で最も時間を使う","毎週練習","軽く復習"],tabNames:["概要","マンダラ","トレーニング","メンタル","大会","コーチ","トップ選手の言葉"],mindLead:"トップアスリートが緊張時と日常に行うメンタルトレーニング。試合中・試合前・日常の3分類。身についたらチェック、双方に同期。",mg:["試合中（緊張したとき）","試合前","日常"],when:"使う場面",how:"やり方",mastered:"習得済み",mindNote:"スポーツ心理学の研究・報道をもとに整理。不安が続く場合はスポーツ心理士への相談を。",tabPros:"トップ選手の言葉",prosLead:"トップ選手がインタビューやポッドキャストで語った要点と、Stephanyの練習への活かし方。",apply:"Stephanyへ",srcL:"出典",prosNote:"英文は原文の抜粋、説明は要約です。全文は出典へ。",help:"終わったら「選手」、コーチは確認したら「コーチ」。すぐ同期。",media:"今週の動画と写真",urlPh:"YouTube または Google Drive のリンクを貼る",notePh2:"メモ例：12:30 3球目のミス",addLink:"リンクを追加",addPhoto:"写真をアップロード",upl:"アップロード中…",tooBig:"写真は20MB未満。動画はYouTubeかDriveに上げてリンクを貼ってください",badUrl:"https:// で始まるリンクを貼ってください",needSync:"ログインすると動画と写真を保存できます",noPhoto:"写真アップロードは未設定です（Firebase Blazeプランが必要）。アルバムや動画のリンクを貼ってください",mEmpty:"今週の動画・写真はまだありません",del:"削除",video:"動画"}};
+const TABS=["overview","goals","training","mind","events","coach","pros"];
+const K="t1pro:";
+const get=(k,d)=>{try{const v=localStorage.getItem(K+k);return v?JSON.parse(v):d}catch(e){return d}};
+const put=(k,v)=>{try{localStorage.setItem(K+k,JSON.stringify(v))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=id=>document.getElementById(id);
+const hl=s=>String(s).replace(/(≥\s*)?(?<![A-Za-z\d.])\d[\d.,]*(\s*[–\/]\s*\d[\d.,]*)?(\s*(%|顆|拍|次|場|本|試合|週|天|晚|泊|k|h|強))?/g,m=>`<b class="hl">${m}</b>`);
+let lang=get("lang","zh");if(!P[lang])lang="zh";
+let L=P[lang],U=L.ui,X=EX[lang];
+const today=new Date();
+let cur=Math.max(0,Math.min(11,(today.getFullYear()-2026)*12+today.getMonth()-11));
+let wk=Math.max(0,Math.min(3,Math.ceil(today.getDate()/7.75)-1));if(today<new Date(2026,11,1))wk=0;
+let tab="overview",tf=0,db=null,ro=false,syncKey="s_conn";
+let athletes=get("athletes",[{id:"stephany",name:"Stephany"}]),aid=get("aid","stephany");if(!athletes.some(a=>a.id===aid))aid=athletes[0].id;
+const sk=k=>(aid==="stephany"?"":aid+":")+k,aget=(k,d)=>get(sk(k),d),aput=(k,v)=>put(sk(k),v);
+const aname=()=>(athletes.find(a=>a.id===aid)||{name:""}).name;
+const progDoc=()=>db.doc("progress/"+aid),duprCol=()=>db.collection("athletes/"+aid+"/dupr"),mediaCol=()=>db.collection("athletes/"+aid+"/media");
+const nm=s=>String(s).replace(/Stephany/g,esc(aname()));
+let rating=aget("rating",{}),media=[],assets=null,mUrlV="",mNoteV="",mMsg="";
+let checks=aget("checks",{}),notes=aget("notes",{}),dupr=aget("dupr",[]);
+const say=k=>{syncKey=k;$("sync").textContent=U[k]||""};
+let wq=Promise.resolve();
+function lockRO(){ro=true;say("s_ro");document.querySelectorAll("main input,main textarea,#dAdd,#dUndo,.ck button").forEach(x=>x.disabled=true)}
+function save(patch){
+if(!db){aput("checks",checks);aput("notes",notes);return}
+if(ro)return;
+wq=wq.then(async()=>{const r=progDoc();
+try{await r.update(patch)}catch(e){if(e&&e.code==="invalid_argument"){try{await r.set(patch)}catch(e2){lockRO()}}else say("s_err")}});
+}
+function toggle(id){checks[id]=!checks[id];save({checks:{[id]:checks[id]}});render()}
+const kDone=i=>L.M[i].k.filter((_,j)=>checks[i+"-"+j]).length;
+const sId=(m,w,d,r)=>`s-${m}-${w}-${d}-${r}`;
+const wkDone=(m,w)=>L.WEEK.filter((_,d)=>checks[sId(m,w,d,"c")]).length;
+const mLabel=i=>U.monthFmt(MT.yr[i],MT.mo[i]);
+const trip=i=>L.TRIPS[i];
+const nextTrip=()=>{for(let i=cur;i<12;i++)if(MT.trips[i][0]==="out")return i;return -1};
+
+function setLang(l){lang=l;L=P[l];U=L.ui;X=EX[l];put("lang",l);
+document.documentElement.lang=l==="zh"?"zh-Hant":l;document.title="Pro Plan："+aname();renderAth();
+document.querySelectorAll("#lang button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.l===l));
+["title","sub","road","roadNote","log","chartNote","date","val","tripsLead","chk","tripsNote","coachLead","coachNote"].forEach(k=>{const e=$("t_"+k);if(e)e.textContent=U[k]});
+$("dAdd").textContent=U.add;$("dUndo").textContent=U.undo;$("share").textContent=U.share;
+$("tabs").innerHTML=TABS.map((t,i)=>`<a href="#${t}" data-t="${t}">${X.tabNames[i]}</a>`).join("");
+$("chips").innerHTML=U.f.map((f,i)=>`<button data-f="${i}">${f}</button>`).join("");
+$("chips").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{tf=+b.dataset.f;renderTrips()}));
+$("sum").innerHTML=U.sum.map(s=>`<div class="kpi"><span>${s[1]}</span><b>${s[0]}</b></div>`).join("");
+$("path").innerHTML=X.path.map((p,i)=>`<li><span>${i+1}</span>${p}</li>`).join("");$("pathNote").textContent=X.pathNote;
+$("chkList").innerHTML=L.CHECK.map(c=>`<li>${c}</li>`).join("");
+say(syncKey);render()}
+
+function show(t){if(!TABS.includes(t))t="overview";tab=t;
+TABS.forEach(x=>$("v-"+x).classList.toggle("on",x===t));
+document.querySelectorAll("#tabs a").forEach(a=>a.setAttribute("aria-current",a.dataset.t===t?"page":"false"));
+if(t==="overview")drawChart()}
+
+function renderOverview(){
+const last=dupr.length?dupr[dupr.length-1]:null,nt=nextTrip(),wd=wkDone(cur,wk);
+$("kpis").innerHTML=[
+`<div class="kpi"><span>${U.k1}</span><b>M${cur+1}</b><small>${mLabel(cur)}・${U.phases[MT.phase[cur]]}</small></div>`,
+`<div class="kpi"><span>${U.k2}</span><b>${last?esc(Number(last.v).toFixed(2)):"—"}</b><small>${U.tgt} ${MT.tgt[cur].toFixed(1)}</small></div>`,
+`<div class="kpi"><span>${X.k5}</span><b>${wd} / ${L.WEEK.length}</b><small>${U.k4} ${kDone(cur)} / ${L.M[cur].k.length}</small><div class="prog"><i style="width:${Math.round(wd/L.WEEK.length*100)}%"></i></div></div>`,
+`<div class="kpi next"><span>${U.k3}</span><b>${nt<0?"—":trip(nt).name}</b><small>${nt<0?"":`${mLabel(nt)}・${trip(nt).city}`}</small></div>`].join("");
+$("road").innerHTML=L.M.map((m,i)=>`<button class="cell ${i===cur?"cur":""}" data-i="${i}"><span class="m">${U.mShort(MT.mo[i])}${MT.trips[i][0]==="out"?'<span class="fly">✈</span>':""}</span><span class="v">${MT.tgt[i].toFixed(1)}</span><span class="p">${U.phases[MT.phase[i]]}</span></button>`).join("");
+$("road").querySelectorAll(".cell").forEach(c=>c.addEventListener("click",()=>{cur=+c.dataset.i;wk=0;location.hash="training"}));
+renderMatrix();list();if(tab==="overview")drawChart()}
+let mxPh=null;
+function renderMatrix(){$("mxT").textContent=X.mx;$("mxNote").textContent=X.mxNote;const ph=mxPh===null?MT.phase[cur]:mxPh;const S=P.SKILLS||[];
+$("mxPh").innerHTML=U.phases.map((p,i)=>`<button data-ph="${i}" aria-pressed="${i===ph}">${i===MT.phase[cur]?"● ":""}${p}</button>`).join("");
+$("mxPh").querySelectorAll("[data-ph]").forEach(b=>b.addEventListener("click",()=>{mxPh=+b.dataset.ph;renderMatrix()}));
+const row=(s,i)=>{const r=rating[i]||0;return `<div class="sk"><span class="skn">${s[lang]}</span><span class="skb" role="group" aria-label="${s[lang]}">${[1,2,3,4,5].map(v=>`<button data-r="${i}" data-v="${v}" class="${v<=r?"on":""}" aria-label="${v}"></button>`).join("")}</span><span class="skv">${r||"–"}</span></div>`};
+$("mx").innerHTML=[3,2,1].map(lv=>{const items=S.map((s,i)=>({s,i})).filter(o=>o.s.p[ph]===lv);if(!items.length)return "";return `<div class="skc l${lv}c"><div class="skh"><b>${X.mxL[3-lv]}</b><span>${X.mxD[3-lv]}</span></div>${items.map(o=>row(o.s,o.i)).join("")}</div>`}).join("");
+const off=S.filter(s=>!s.p[ph]).map(s=>s[lang]);$("mxl").textContent=off.length?`${X.mxOff}：${off.join("、")}`:"";
+$("mx").querySelectorAll("[data-r]").forEach(b=>b.addEventListener("click",()=>{if(ro)return;const i=b.dataset.r,v=+b.dataset.v,n=(rating[i]===v)?v-1:v;rating[i]=n;if(db)save({r:{[i]:n}});else aput("rating",rating);renderMatrix()}))}
+
+function renderTraining(){
+const m=L.M[cur],w=m.w[wk],wd=wkDone(cur,wk),kd=kDone(cur),t=trip(cur),out=MT.trips[cur][0]==="out";
+$("train").innerHTML=`<div class="sh"><div class="mnav"><button id="pv" aria-label="prev">‹</button><strong>M${cur+1}・${mLabel(cur)}</strong><button id="nx" aria-label="next">›</button></div><span class="tag a">${U.phases[MT.phase[cur]]}</span></div>
+<h2 style="margin-top:14px">${m.t}</h2><p class="lead muted">${m.g}</p>
+<div class="must"><div class="mh"><h3>${X.must}</h3><span class="note">${U.done(kd,m.k.length)}</span></div>
+<div class="mstats"><div><span>${U.tgt} DUPR</span><b>${MT.tgt[cur].toFixed(1)}</b></div><div><span>${U.race}</span><b class="sm">${out?"✈ "+t.name:t.name}</b></div></div>
+<div class="chk">${m.k.map((k,j)=>{const id=cur+"-"+j,c=!!checks[id];return `<label><input type="checkbox" data-k="${id}" ${c?"checked":""}><span class="${c?"x":""}">${hl(k)}</span></label>`}).join("")}</div></div>
+<div class="wks">${m.w.map((x,j)=>`<button data-w="${j}" aria-pressed="${j===wk}"><b>${U.week(j+1)}</b> <span class="note">${wkDone(cur,j)}/${L.WEEK.length}</span><small>${x[0]}</small></button>`).join("")}</div>
+<div class="focus"><span class="note">${X.wfocus}</span><h3>${w[0]}</h3><p>${hl(w[1])}</p></div>
+<div class="sh"><h3>${X.wk}</h3><span class="note">${X.wkp(wd,L.WEEK.length)}</span></div>
+<p class="note" style="margin:-6px 0 10px">${X.help}</p>
+<div class="list">${L.WEEK.map((r0,d)=>{const r=d===4?[r0[0],r0[1],r0[2],L.FRI[cur<3?0:cur<6?1:2]]:r0;const a=!!checks[sId(cur,wk,d,"a")],c=!!checks[sId(cur,wk,d,"c")];return `<div class="li ${a&&c?"ok":""}"><span class="d">${r[0]}</span><span class="s">${r[1]}<small>${r[3]}</small></span><span class="hr">${r[2]}</span><span class="ck"><button data-s="${sId(cur,wk,d,"a")}" aria-pressed="${a}">${a?"✓ ":""}${X.ath}</button><button data-s="${sId(cur,wk,d,"c")}" aria-pressed="${c}">${c?"✓ ":""}${X.coa}</button></span></div>`}).join("")}</div>
+<div class="sec"><div class="sh"><h3>${X.media}</h3><span class="note" id="mMsg" role="status">${esc(mMsg)}</span></div>
+<div class="mlist" id="mediaList"></div>
+<div class="madd"><input type="url" id="mUrl" placeholder="${X.urlPh}"><input type="text" id="mNote" placeholder="${X.notePh2}"><div class="row"><button class="btn" id="mAdd">${X.addLink}</button><label class="btn g" id="mUp">${X.addPhoto}<input type="file" id="mFile" accept="image/*" hidden></label></div></div></div>
+<div class="sec"><div class="sh"><h3>${U.notes}</h3><span class="note">${U.autosave}</span></div><textarea id="note" placeholder="${U.notesPh}">${esc(notes[cur]||"")}</textarea></div>`;
+$("pv").onclick=()=>{if(cur>0){cur--;wk=0;render()}};$("nx").onclick=()=>{if(cur<11){cur++;wk=0;render()}};
+$("train").querySelectorAll("[data-w]").forEach(b=>b.addEventListener("click",()=>{wk=+b.dataset.w;render()}));
+$("train").querySelectorAll("[data-s]").forEach(b=>b.addEventListener("click",()=>toggle(b.dataset.s)));
+$("train").querySelectorAll("[data-k]").forEach(x=>x.addEventListener("change",()=>toggle(x.dataset.k)));
+const nt=$("note"),mi=cur;let tm=null;
+nt.addEventListener("input",()=>{notes[mi]=nt.value;clearTimeout(tm);tm=setTimeout(()=>save({notes:{[mi]:nt.value}}),900)});
+wireMedia();renderMedia();
+if(ro)lockRO()}
+function mSay(t){mMsg=t||"";const e=$("mMsg");if(e)e.textContent=mMsg}
+function wireMedia(){const u=$("mUrl"),n=$("mNote");u.value=mUrlV;n.value=mNoteV;
+u.addEventListener("input",()=>mUrlV=u.value);n.addEventListener("input",()=>mNoteV=n.value);
+$("mAdd").addEventListener("click",async()=>{if(!db){mSay(X.needSync);return}const url=u.value.trim();if(!/^https:\/\//.test(url)){mSay(X.badUrl);return}
+try{await mediaCol().add({m:cur,w:wk,type:"link",url,note:n.value.trim().slice(0,200),at:new Date().toISOString()});mUrlV="";mNoteV="";u.value="";n.value="";mSay("")}catch(e){if(e&&e.code==="invalid_argument")lockRO();else mSay(U.s_err)}});
+$("mFile").addEventListener("change",async e=>{const f=e.target.files&&e.target.files[0];e.target.value="";if(!f)return;
+if(!db){mSay(X.needSync);return}if(!assets){mSay(X.noPhoto);return}if(f.size>20*1024*1024){mSay(X.tooBig);return}
+mSay(X.upl);try{const r=await assets.upload(f);await mediaCol().add({m:cur,w:wk,type:"photo",id:String(r.id),url:String(r.url),note:n.value.trim().slice(0,200),at:new Date().toISOString()});mNoteV="";n.value="";mSay("")}catch(err){mSay(U.s_err)}});
+if(ro){u.disabled=n.disabled=true;$("mAdd").disabled=true;$("mFile").disabled=true}}
+function renderMedia(){const el=$("mediaList");if(!el)return;const items=media.filter(x=>x.m===cur&&x.w===wk);
+if(!items.length){el.innerHTML=`<p class="note" style="margin:0">${db?X.mEmpty:X.needSync}</p>`;return}
+el.innerHTML=items.map(x=>{const note=x.note?`<span>${esc(x.note)}</span>`:"";const del=ro?"":`<button class="mdel" data-del="${esc(x.key)}">${X.del}</button>`;
+if(x.type==="photo"&&/^https:\/\//.test(x.url))return `<figure class="mi ph"><a href="${esc(x.url)}" target="_blank" rel="noopener"><img src="${esc(x.url)}" alt="" loading="lazy"></a><figcaption>${note}${del}</figcaption></figure>`;
+if(x.type==="link"&&/^https:\/\//.test(x.url)){let host="";try{host=new URL(x.url).hostname.replace(/^www\./,"")}catch(e){}
+return `<div class="mi lk"><a href="${esc(x.url)}" target="_blank" rel="noopener">▶ ${esc(/youtu/.test(host)?"YouTube":/google/.test(host)?"Google Drive":host||X.video)}</a>${note}${del}</div>`}return ""}).join("");
+el.querySelectorAll("[data-del]").forEach(b=>b.addEventListener("click",async()=>{const x=media.find(m=>m.key===b.dataset.del);if(!x||!db)return;
+try{await mediaCol().doc(x.key).delete();if(x.type==="photo"&&assets)try{await assets.delete(x.id)}catch(e){}}catch(e){mSay(U.s_err)}}))}
+
+function renderTrips(){
+const f=["all","out","tw"][tf];
+$("chips").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.f===tf));
+const open=[...$("trips").querySelectorAll("details[open]")].map(d=>d.dataset.i);
+$("trips").innerHTML=L.TRIPS.map((x,i)=>({x,i,t:MT.trips[i][0]})).filter(o=>f==="all"||o.t===f).map(({x,i,t})=>`<details class="it" data-i="${i}" ${open.includes(String(i))?"open":""}><summary><span class="w">${mLabel(i)}</span><span class="n ${t==="out"?"o":""}">${x.name}<small>${x.city}　<em>${X.goalL}：${hl(x.ok)}</em></small></span><span class="tag ${t==="out"?"a":""}">${t==="out"?"✈ "+U.out:U.tw}</span></summary>
+<dl>${Object.keys(U.fl).filter(k=>x[k]&&k!=="ok").map(k=>`<dt>${U.fl[k]}</dt><dd>${k==="cost"||k==="camp"?hl(x[k]):x[k]}</dd>`).join("")}</dl></details>`).join("")}
+
+function renderCoach(){
+const el=$("coachList"),open=[...el.querySelectorAll("details[open]")].map(d=>d.dataset.i);
+el.innerHTML=L.COACH.map((c,i)=>{const id="c-"+i,dn=!!checks[id];return `<details class="it" data-i="${i}" ${open.includes(String(i))?"open":""}><summary><span class="w">${c.w}</span><span class="n ${dn?"x":""}">${c.name}</span><span class="tag ${MT.coachOut[i]?"a":""}">${dn?"✓ "+U.fin:c.k}</span></summary>
+<dl>${c.d.map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join("")}</dl><label class="cdone"><input type="checkbox" data-c="${id}" ${dn?"checked":""}> ${U.mark}</label></details>`}).join("");
+el.querySelectorAll("[data-c]").forEach(x=>x.addEventListener("change",()=>toggle(x.dataset.c)));
+if(ro)el.querySelectorAll("input").forEach(x=>x.disabled=true)}
+
+function renderPros(){$("prosLead").textContent=X.prosLead.replace(/Stephany/g,aname());$("prosNote").textContent=X.prosNote;
+$("prosList").innerHTML=(P.PROS||[]).map(p=>{const t=p[lang];return `<article class="pc"><div class="pt"><b>${p.n}</b><span class="tag a">${t.r}</span></div>
+${p.q?`<blockquote>“${p.q}”</blockquote>`:""}<p class="ps">${nm(t.s)}</p><p class="pa"><span>${nm(X.apply)}</span>${nm(hl(t.a))}</p><a class="psrc" href="${p.url}" target="_blank" rel="noopener">${X.srcL}：${p.src} ↗</a></article>`}).join("")}
+function renderMind(){$("mindLead").textContent=X.mindLead;$("mindNote").textContent=X.mindNote;
+const M=P.MIND||[];
+$("mindList").innerHTML=[0,1,2].map(g=>`<div class="sec"><h2 class="mg"><span>${g+1}</span>${X.mg[g]}</h2><div class="pros">${M.map((m,i)=>({m,i})).filter(o=>o.m.g===g).map(({m,i})=>{const t=m[lang],id="p-"+i,dn=!!checks[id];return `<article class="pc ${dn?"dn":""}"><div class="pt"><b>${t.t}</b><span class="tag ${dn?"a":""}">${dn?"✓ "+X.mastered:t.w}</span></div>
+<p class="ps">${hl(t.s)}</p><div class="pa"><span>${X.how}</span><ol>${t.d.map(x=>`<li>${hl(x)}</li>`).join("")}</ol></div>
+<div class="pf"><label class="cdone" style="padding:0"><input type="checkbox" data-p="${id}" ${dn?"checked":""}> ${X.mastered}</label><a class="psrc" href="${m.url}" target="_blank" rel="noopener">${m.src} ↗</a></div></article>`}).join("")}</div></div>`).join("");
+$("mindList").querySelectorAll("[data-p]").forEach(x=>x.addEventListener("change",()=>toggle(x.dataset.p)));
+if(ro)$("mindList").querySelectorAll("input").forEach(x=>x.disabled=true)}
+let gSel=0,gAct=0;
+const GPOS=[0,1,2,3,5,6,7,8];
+function renderGoals(){const G=P.MANDALA;if(!G)return;$("gT").textContent=X.gT;$("gLead").textContent=X.gLead;$("gHint").textContent=X.gTap;
+const cnt=i=>G.p[i].a[lang].filter((_,j)=>checks[`g-${i}-${j}`]).length;
+const cells=Array(9);cells[4]=`<div class="gc goal">${G.goal[lang].map((t,k)=>k?`<small>${t}</small>`:`<b>${t}</b>`).join("")}</div>`;
+G.p.forEach((pl,i)=>{cells[GPOS[i]]=`<button class="gc pil ${i===gSel?"sel":""}" data-g="${i}"><b>${pl[lang]}</b><small>${cnt(i)} / 8</small><span class="gbar"><i style="width:${cnt(i)/8*100}%"></i></span></button>`});
+$("gMain").innerHTML=cells.join("");
+$("gMain").querySelectorAll("[data-g]").forEach(b=>b.addEventListener("click",()=>{gSel=+b.dataset.g;gAct=0;renderGoals()}));
+const pl=G.p[gSel],sub=Array(9);sub[4]=`<div class="gc goal sm"><b>${pl[lang]}</b><small>${cnt(gSel)} / 8</small></div>`;
+pl.a[lang].forEach((t,j)=>{const id=`g-${gSel}-${j}`,dn=!!checks[id];sub[GPOS[j]]=`<button class="gc act ${dn?"dn":""} ${j===gAct?"cur":""}" data-j="${j}" aria-pressed="${j===gAct}">${dn?'<span class="ok">✓</span>':""}<span>${hl(t)}</span></button>`});
+$("gSub").innerHTML=sub.join("");
+$("gSub").querySelectorAll("[data-j]").forEach(b=>b.addEventListener("click",()=>{gAct=+b.dataset.j;renderGoals();const d=$("gDet");if(d&&window.innerWidth<760)d.scrollIntoView&&d.scrollIntoView({block:"nearest",behavior:"smooth"})}));
+const det=(G.det&&G.det[lang]&&G.det[lang][gSel]&&G.det[lang][gSel][gAct])||["",""],aid2=`g-${gSel}-${gAct}`,dn2=!!checks[aid2];
+$("gDet").innerHTML=`<div class="gdh"><span class="tag a">${pl[lang]} ${gAct+1}/8</span>${dn2?`<span class="tag a">✓ ${X.gDone}</span>`:""}</div><h3>${pl.a[lang][gAct]}</h3><dl><dt>${X.gHow}</dt><dd>${hl(det[0])}</dd><dt>${X.gOk}</dt><dd>${hl(det[1])}</dd></dl><div class="row"><button class="btn ${dn2?"g":""}" id="gTog">${dn2?X.gUndo:X.gMark}</button><button class="btn g" id="gNext">${X.gNext} →</button></div>`;
+$("gTog").addEventListener("click",()=>{if(ro)return;toggle(aid2)});
+$("gNext").addEventListener("click",()=>{if(gAct<7)gAct++;else{gAct=0;gSel=(gSel+1)%8}renderGoals()});
+if(ro)$("gTog").disabled=true}
+function render(){renderGoals();renderMind();renderOverview();renderTraining();renderTrips();renderCoach();renderPros()}
+
+const ch=$("chart");
+function drawChart(){const W=ch.clientWidth,H=ch.clientHeight;if(!W)return;const l=40,r=14,t=16,b=28;
+const lo=3.3,hi=5.5,y=v=>t+(H-t-b)*(1-(v-lo)/(hi-lo)),x=i=>l+(W-l-r)*i/11;
+let s=`<svg viewBox="0 0 ${W} ${H}" font-size="12" font-family="inherit">`;
+[3.5,4,4.5,5].forEach(v=>{s+=`<line x1="${l}" x2="${W-r}" y1="${y(v)}" y2="${y(v)}" stroke="currentColor" opacity=".1"/><text x="${l-8}" y="${y(v)+4}" text-anchor="end" fill="currentColor" opacity=".55">${v.toFixed(1)}</text>`});
+s+=`<polyline points="${MT.tgt.map((v,i)=>x(i)+","+y(v)).join(" ")}" fill="none" stroke="currentColor" stroke-opacity=".35" stroke-width="1.5" stroke-dasharray="5 5"/>`;
+[0,3,6,9,11].forEach(i=>{s+=`<text x="${x(i)}" y="${H-8}" text-anchor="middle" fill="currentColor" opacity=".55">${esc(U.mShort(MT.mo[i]))}</text>`});
+if(dupr.length){const s0=new Date(2026,11,1).getTime(),span=334*864e5;
+const pts=dupr.map(d=>[l+(W-l-r)*Math.min(1,Math.max(0,(new Date(d.d).getTime()-s0)/span)),y(Math.min(hi,Math.max(lo,d.v)))]);
+s+=`<polyline points="${pts.map(p=>p.join(",")).join(" ")}" fill="none" stroke="var(--acc)" stroke-width="2.5"/>`;
+pts.forEach(p=>s+=`<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="var(--bg)" stroke="var(--acc)" stroke-width="2"/>`)}
+else s+=`<text x="${W/2}" y="${t+14}" text-anchor="middle" fill="currentColor" opacity=".5">${esc(U.empty)}</text>`;
+ch.innerHTML=s+"</svg>"}
+const roChart=new ResizeObserver(drawChart);roChart.observe(ch);
+function list(){$("dList").innerHTML=dupr.slice(-5).reverse().map(d=>`<li><span>${esc(d.d)}</span><span>${esc(Number(d.v).toFixed(3))}</span></li>`).join("")}
+$("dDate").value=new Date().toISOString().slice(0,10);
+$("dAdd").addEventListener("click",async()=>{const d=$("dDate").value,v=parseFloat($("dVal").value);if(!d||!(v>2&&v<8))return;$("dVal").value="";
+if(db){try{await duprCol().add({d,v})}catch(e){if(e&&e.code==="invalid_argument")lockRO();else say("s_err")}return}
+dupr.push({d,v});dupr.sort((a,b)=>a.d<b.d?-1:1);aput("dupr",dupr);renderOverview()});
+$("dUndo").addEventListener("click",async()=>{if(!dupr.length)return;
+if(db){const last=dupr[dupr.length-1];if(last.id){try{await duprCol().doc(last.id).delete()}catch(e){say("s_err")}}return}
+dupr.pop();aput("dupr",dupr);renderOverview()});
+$("share").addEventListener("click",()=>{const last=dupr.length?dupr[dupr.length-1]:null;
+const txt=[U.shareHead.replace(/Stephany/g,aname()),`${U.shareMonth}: M${cur+1} ${mLabel(cur)} ${L.M[cur].t}`,`DUPR: ${last?Number(last.v).toFixed(3):"—"} / ${U.tgt} ${MT.tgt[cur]}`,`${X.k5}: ${wkDone(cur,wk)}/${L.WEEK.length}`,`${U.shareKpi}: ${kDone(cur)}/${L.M[cur].k.length}`,notes[cur]?`${U.notes}: ${notes[cur]}`:""].filter(Boolean).join("\n");
+const msg=$("shareMsg");try{navigator.clipboard.writeText(txt).then(()=>msg.textContent=U.copied,()=>msg.textContent=U.nocopy)}catch(e){msg.textContent=U.nocopy}});
+
+document.querySelectorAll("#lang button").forEach(b=>b.addEventListener("click",()=>setLang(b.dataset.l)));
+window.addEventListener("hashchange",()=>{show(location.hash.slice(1));window.scrollTo&&window.scrollTo(0,0)});
+setLang(lang);show(location.hash.slice(1)||"overview");
+
+let unsubs=[],timer=null;
+function subscribe(){unsubs.forEach(f=>{try{f()}catch(e){}});unsubs=[];
+checks={};notes={};dupr=[];rating={};media=[];render();say("s_conn");
+clearTimeout(timer);timer=setTimeout(()=>say("s_wait"),10000);
+unsubs.push(progDoc().onSnapshot(s=>{if(!s.metadata.fromCache){clearTimeout(timer);if(!ro)say("s_live")}
+const d=s.exists?s.data():{};checks=Object.assign({},d.checks||{});rating=Object.assign({},d.r||{});
+const n=Object.assign({},d.notes||{});const nt=$("note"),typing=nt&&document.activeElement===nt;
+if(typing)n[cur]=notes[cur];notes=n;
+if(typing){renderOverview();renderCoach()}else render()},
+e=>{clearTimeout(timer);say("s_off")}));
+unsubs.push(mediaCol().onSnapshot(q=>{media=q.docs.map(x=>{const v=x.data()||{};return{key:x.id,m:Number(v.m),w:Number(v.w),type:String(v.type||""),url:String(v.url||""),id:String(v.id||""),note:String(v.note||""),at:String(v.at||"")}}).sort((a,b)=>a.at<b.at?-1:1);renderMedia()},e=>{}));
+unsubs.push(duprCol().orderBy("d").onSnapshot(q=>{dupr=q.docs.map(x=>{const v=x.data()||{};return{id:x.id,d:String(v.d||""),v:Number(v.v)}}).filter(x=>x.d&&x.v>0);renderOverview()},e=>{}));}
+function switchAth(id){aid=id;put("aid",id);cur=cur;mUrlV="";mNoteV="";
+document.title="Pro Plan："+aname();renderAth();
+if(db)subscribe();else{checks=aget("checks",{});notes=aget("notes",{});dupr=aget("dupr",[]);rating=aget("rating",{});render()}}
+function renderAth(){const s=$("ath");s.innerHTML=athletes.map(a=>`<option value="${esc(a.id)}" ${a.id===aid?"selected":""}>${esc(a.name)}</option>`).join("")+`<option value="__add">${esc(X.addAth)}</option>`;
+$("addN").placeholder=X.addPh;$("addOk").textContent=X.addOk;$("addX").textContent=X.cancel}
+$("ath").addEventListener("change",e=>{const v=e.target.value;if(v==="__add"){$("addF").hidden=false;$("addN").focus();e.target.value=aid;return}switchAth(v)});
+$("addX").addEventListener("click",()=>{$("addF").hidden=true;$("addN").value=""});
+$("addF").addEventListener("submit",async e=>{e.preventDefault();const name=$("addN").value.trim().slice(0,30);if(!name)return;
+let id=name.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");if(!id||athletes.some(a=>a.id===id))id="a"+Date.now().toString(36);
+const list=athletes.concat([{id,name}]);
+if(db){try{await db.doc("shared/athletes").set({list})}catch(err){say(ro?"s_ro":"s_err");return}}else{athletes=list;put("athletes",athletes)}
+athletes=list;$("addF").hidden=true;$("addN").value="";switchAth(id)});
+renderAth();
+let FB=null,access={editors:[],viewers:[]};
+const MEMX={zh:{memT:"成員管理",memN:"只有你（擁有者）看得到這裡。加入對方的 Google 帳號 email，對方用 Google 登入即可使用。",ed:"編輯者",vw:"檢視者",add:"加入",rm:"移除",close:"關閉",mem:"成員",out:"登出",none:"還沒有成員"},
+en:{memT:"Members",memN:"Only you (the owner) see this. Add someone's Google account email; they sign in with Google.",ed:"Editor",vw:"Viewer",add:"Add",rm:"Remove",close:"Close",mem:"Members",out:"Sign out",none:"No members yet"},
+ja:{memT:"メンバー管理",memN:"オーナーのみ表示。相手のGoogleアカウントのメールを追加すると、Googleでログインして利用できます。",ed:"編集者",vw:"閲覧者",add:"追加",rm:"削除",close:"閉じる",mem:"メンバー",out:"ログアウト",none:"メンバーはまだいません"}};
+function renderMem(){const M=MEMX[lang];$("memT").textContent=M.memT;$("memN").textContent=M.memN;$("memX").textContent=M.close;$("memAdd").textContent=M.add;
+$("memR").innerHTML=`<option value="editors">${M.ed}</option><option value="viewers">${M.vw}</option>`;$("memB").textContent=M.mem;$("outB").textContent=M.out;
+const rows=[...access.editors.map(e=>[e,"editors"]),...access.viewers.map(e=>[e,"viewers"])];
+$("memL").innerHTML=rows.length?rows.map(([e,r])=>`<div class="li" style="grid-template-columns:minmax(0,1fr) auto auto"><span class="s">${esc(e)}</span><span class="tag ${r==="editors"?"a":""}">${r==="editors"?M.ed:M.vw}</span><button class="btn g" data-rm="${esc(e)}">${M.rm}</button></div>`).join(""):`<p class="note" style="padding:12px 14px;margin:0">${M.none}</p>`;
+$("memL").querySelectorAll("[data-rm]").forEach(b=>b.addEventListener("click",()=>saveAccess(b.dataset.rm,null)))}
+async function saveAccess(email,role){const a={editors:access.editors.filter(x=>x!==email),viewers:access.viewers.filter(x=>x!==email)};if(role)a[role].push(email);
+try{await db.doc("config/access").set(a)}catch(e){say("s_err")}}
+$("memF").addEventListener("submit",e=>{e.preventDefault();const v=$("memE").value.trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v))return;saveAccess(v,$("memR").value);$("memE").value=""});
+$("memB").addEventListener("click",()=>{$("mem").hidden=false;window.scrollTo&&window.scrollTo(0,0)});$("memX").addEventListener("click",()=>{$("mem").hidden=true});
+$("outB").addEventListener("click",()=>FB&&FB.signOut());
+document.querySelectorAll("#lang button").forEach(b=>b.addEventListener("click",()=>{if(FB)renderMem()}));
+(async()=>{
+FB=await window.fbReady;db=FB.db;assets=FB.assets;
+$("who").hidden=false;$("whoE").textContent=FB.email;renderMem();
+if(FB.role==="owner"){$("memB").hidden=false;db.doc("config/access").onSnapshot(s=>{const d=s.exists?s.data()||{}:{};access={editors:(d.editors||[]).map(String),viewers:(d.viewers||[]).map(String)};renderMem()},e=>{})}
+db.doc("shared/athletes").onSnapshot(s=>{const l=s.exists&&Array.isArray((s.data()||{}).list)?s.data().list.filter(a=>a&&a.id&&a.name).map(a=>({id:String(a.id),name:String(a.name)})):[{id:"stephany",name:"Stephany"}];
+athletes=l.length?l:[{id:"stephany",name:"Stephany"}];if(!athletes.some(a=>a.id===aid))switchAth(athletes[0].id);else{renderAth();document.title="Pro Plan："+aname();renderPros()}},e=>{});
+subscribe();
+if(FB.role==="viewer")lockRO();
+})();}
+</script>
+<script type="module">
+const V="10.12.2",B="https://www.gstatic.com/firebasejs/"+V+"/";
+const C=window.PP_CONFIG||{},gate=document.getElementById("gate"),msg=document.getElementById("gMsg"),btn=document.getElementById("gBtn"),note=document.getElementById("gNote");
+if(!C.firebase||!C.firebase.apiKey){msg.textContent="尚未設定 Firebase：請在 config.js 填入專案設定。";}
+else{
+const [{initializeApp},A,F,S]=await Promise.all([import(B+"firebase-app.js"),import(B+"firebase-auth.js"),import(B+"firebase-firestore.js"),import(B+"firebase-storage.js")]);
+const app=initializeApp(C.firebase),auth=A.getAuth(app),fs=F.getFirestore(app);
+const conv=e=>{throw {code:e&&e.code==="permission-denied"?"invalid_argument":"unavailable",message:e&&e.message}};
+const ws=s=>({id:s.id,exists:s.exists(),data:()=>s.data(),metadata:s.metadata});
+const mkDoc=p=>{const r=F.doc(fs,p);return{id:r.id,path:p,get:async()=>ws(await F.getDoc(r)),set:d=>F.setDoc(r,d).catch(conv),update:d=>F.setDoc(r,d,{merge:true}).catch(conv),delete:()=>F.deleteDoc(r).catch(conv),
+onSnapshot:(n,e)=>F.onSnapshot(r,s=>n(ws(s)),err=>e&&e({code:"unavailable",message:err.message}))}};
+const mkCol=(p,o)=>({path:p,doc:id=>mkDoc(p+"/"+id),orderBy:f=>mkCol(p,f),add:async d=>{const r=await F.addDoc(F.collection(fs,p),d).catch(conv);return mkDoc(p+"/"+r.id)},
+onSnapshot:(n,e)=>{const c=F.collection(fs,p);return F.onSnapshot(o?F.query(c,F.orderBy(o)):c,s=>n({docs:s.docs.map(ws),size:s.size,empty:s.empty,metadata:s.metadata}),err=>e&&e({code:"unavailable"}))}});
+const DB={doc:mkDoc,collection:p=>mkCol(p)};
+let ASSETS=null;
+if(C.storage){const st=S.getStorage(app);ASSETS={upload:async f=>{const path="photos/"+Date.now()+"-"+Math.random().toString(36).slice(2,8)+"."+((f.name.split(".").pop()||"jpg").replace(/[^a-z0-9]/gi,"").slice(0,5));const r=S.ref(st,path);await S.uploadBytes(r,f,{contentType:f.type});return{id:path,url:await S.getDownloadURL(r)}},delete:async p=>S.deleteObject(S.ref(st,p))}}
+const prov=new A.GoogleAuthProvider();prov.setCustomParameters({prompt:"select_account"});
+btn.onclick=async()=>{note.textContent="";try{await A.signInWithPopup(auth,prov)}catch(e){if(e.code==="auth/popup-blocked"||e.code==="auth/operation-not-supported-in-this-environment"||e.code==="auth/cancelled-popup-request")A.signInWithRedirect(auth,prov);else note.textContent="登入失敗："+(e.code||e.message)+"。若在 LINE 內開啟，請改用 Safari 或 Chrome。"}};
+A.getRedirectResult(auth).catch(()=>{});
+let started=false;
+A.onAuthStateChanged(auth,async u=>{
+if(!u){if(started){location.reload();return}gate.hidden=false;btn.hidden=false;return}
+const email=(u.email||"").toLowerCase();let role=null;
+if(email===String(C.ownerEmail||"").toLowerCase())role="owner";
+else{try{const s=await F.getDoc(F.doc(fs,"config/access"));const d=s.data()||{};const has=k=>(d[k]||[]).map(x=>String(x).toLowerCase()).includes(email);role=has("editors")?"editor":has("viewers")?"viewer":null}catch(e){role=null}}
+if(!role){gate.hidden=false;btn.hidden=false;msg.innerHTML="";msg.append("此帳號尚未開通："+email,document.createElement("br"),"請把這個 email 傳給教練加入成員。");btn.querySelector("span").textContent="換一個帳號";await A.signOut(auth);return}
+gate.hidden=true;started=true;
+window.__fbResolve({db:DB,assets:ASSETS,role,email,signOut:()=>A.signOut(auth)});
+});
+}
+</script>
+</body>
+</html>

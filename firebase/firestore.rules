@@ -1,0 +1,16 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null && request.auth.token.email_verified == true; }
+    function email() { return request.auth.token.email.lower(); }
+    function owner() { return signedIn() && email() == "liusiaoming@gmail.com"; }
+    function acc() { return get(/databases/$(database)/documents/config/access).data; }
+    function editor() { return owner() || (signedIn() && exists(/databases/$(database)/documents/config/access) && email() in acc().editors); }
+    function viewer() { return editor() || (signedIn() && exists(/databases/$(database)/documents/config/access) && email() in acc().viewers); }
+
+    match /config/access { allow read: if viewer(); allow write: if owner(); }
+    match /shared/{doc} { allow read: if viewer(); allow write: if editor(); }
+    match /progress/{aid} { allow read: if viewer(); allow write: if editor(); }
+    match /athletes/{aid}/{sub}/{id} { allow read: if viewer(); allow write: if editor(); }
+  }
+}

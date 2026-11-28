@@ -1,0 +1,15 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function email() { return request.auth.token.email.lower(); }
+    function owner() { return request.auth != null && email() == "liusiaoming@gmail.com"; }
+    function acc() { return firestore.get(/databases/(default)/documents/config/access).data; }
+    function editor() { return owner() || (request.auth != null && email() in acc().editors); }
+    function viewer() { return editor() || (request.auth != null && email() in acc().viewers); }
+    match /photos/{file} {
+      allow read: if viewer();
+      allow create: if editor() && request.resource.size < 20 * 1024 * 1024 && request.resource.contentType.matches('image/.*');
+      allow delete: if editor();
+    }
+  }
+}

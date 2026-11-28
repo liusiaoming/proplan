@@ -221,22 +221,31 @@ button.gc{cursor:pointer}
 #gate{position:fixed;inset:0;z-index:50;background:var(--bg);display:grid;place-items:center;padding:24px;text-align:center}
 #gate[hidden]{display:none}#gate .box{max-width:380px}#gate h1{font-size:30px;margin-bottom:8px}#gate p{color:var(--mute);margin:8px 0 20px}
 .gbtn{display:inline-flex;gap:10px;align-items:center;min-height:48px;padding:10px 20px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:600 16px var(--ff);cursor:pointer}
+.isAth .ck button[data-s$="-c"],.isAth .skb button,.isAth #coachList input,.isAth .addf{pointer-events:none;opacity:.55}
+.inv{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:16px}.inv[hidden]{display:none}
+.invb{background:var(--bg);border-radius:14px;padding:18px;max-width:520px;width:100%;display:grid;gap:10px}
+.invb textarea{width:100%;font:15px/1.5 var(--ff);padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.invb a.btn{text-decoration:none;display:inline-flex;align-items:center}
+.ath{border-top:1px solid var(--line);padding:10px 14px}.ath:first-child{border-top:0}.athh{margin-bottom:6px}
+.ath .li{padding:6px 0;border-top:0}.athf input{font:16px var(--ff);width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.addf input{font:16px var(--ff)}
 </style>
 </head>
 <body>
 <div id="gate"><div class="box"><h1>Pro Plan</h1><p id="gMsg">請用 Google 帳號登入<br>Sign in with Google・Googleでログイン</p><button class="gbtn" id="gBtn" hidden><svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.1C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.7 6c4.5-4.2 6.9-10.3 6.9-17.7z"/><path fill="#FBBC05" d="M10.6 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.7-6c-2.1 1.4-4.9 2.3-8.2 2.3-6.2 0-11.5-4.1-13.4-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg><span>Google 登入</span></button><p class="note" id="gNote"></p></div></div>
 <header><div class="wrap hd">
 <div class="tt"><h1>Pro Plan：</h1><select id="ath" aria-label="athlete"></select></div>
-<form class="addf" id="addF" hidden><input id="addN" maxlength="30" required><button class="btn" type="submit" id="addOk"></button><button class="btn g" type="button" id="addX"></button></form>
+<form class="addf" id="addF" hidden><input id="addN" maxlength="30" required><input id="addG" type="email" placeholder="Gmail"><button class="btn" type="submit" id="addOk"></button><button class="btn g" type="button" id="addX"></button></form>
 <div class="who" id="who" hidden><span id="whoE"></span><button class="lnk" id="memB" hidden></button><button class="lnk" id="outB"></button></div>
 <div class="seg" id="lang"><button data-l="zh">中</button><button data-l="en">EN</button><button data-l="ja">日</button></div>
 </div></header>
 <nav><div class="wrap tabs" id="tabs"></div></nav>
 
 <main class="wrap">
+<div class="inv" id="inv" hidden><div class="invb"><h3 id="invT"></h3><p class="note" id="invN"></p><textarea id="invM" rows="6"></textarea><div class="row"><a class="btn" id="invG" target="_blank" rel="noopener"></a><a class="btn g" id="invL" target="_blank" rel="noopener">LINE</a><button class="btn g" id="invC"></button><button class="btn g" id="invX"></button></div><p class="note" id="invS"></p></div></div>
 <section class="mem" id="mem" hidden><div class="sh"><h2 id="memT"></h2><button class="btn g" id="memX"></button></div><p class="note" id="memN"></p>
 <form class="row" id="memF"><div><input type="email" id="memE" required placeholder="name@gmail.com"></div><select id="memR"></select><button class="btn" type="submit" id="memAdd"></button></form>
-<div class="list" id="memL" style="margin-top:12px"></div></section>
+<div class="list" id="memL" style="margin-top:12px"></div><h3 id="memAT" style="margin-top:24px"></h3><p class="note" id="memAN"></p><div class="list" id="memA" style="margin-top:8px"></div></section>
 <section class="view" id="v-overview">
 <div class="kpis" id="kpis"></div>
 <div class="sec"><div class="sh"><h2 id="t_road"></h2><span class="note" id="t_roadNote"></span></div><div class="road" id="road"></div></div>
@@ -305,6 +314,7 @@ const today=new Date();
 let cur=Math.max(0,Math.min(11,(today.getFullYear()-2026)*12+today.getMonth()-11));
 let wk=Math.max(0,Math.min(3,Math.ceil(today.getDate()/7.75)-1));if(today<new Date(2026,11,1))wk=0;
 let tab="overview",tf=0,db=null,ro=false,syncKey="s_conn";
+let FB=null,access=null,subOnce=false,pendingAid=null;
 let athletes=get("athletes",[{id:"stephany",name:"Stephany"}]),aid=get("aid","stephany");if(!athletes.some(a=>a.id===aid))aid=athletes[0].id;
 const sk=k=>(aid==="stephany"?"":aid+":")+k,aget=(k,d)=>get(sk(k),d),aput=(k,v)=>put(sk(k),v);
 const aname=()=>(athletes.find(a=>a.id===aid)||{name:""}).name;
@@ -496,28 +506,42 @@ unsubs.push(duprCol().orderBy("d").onSnapshot(q=>{dupr=q.docs.map(x=>{const v=x.
 function switchAth(id){aid=id;put("aid",id);cur=cur;mUrlV="";mNoteV="";
 document.title="Pro Plan："+aname();renderAth();
 if(db)subscribe();else{checks=aget("checks",{});notes=aget("notes",{});dupr=aget("dupr",[]);rating=aget("rating",{});render()}}
-function renderAth(){const s=$("ath");s.innerHTML=athletes.map(a=>`<option value="${esc(a.id)}" ${a.id===aid?"selected":""}>${esc(a.name)}</option>`).join("")+`<option value="__add">${esc(X.addAth)}</option>`;
+function renderAth(){const s=$("ath");s.innerHTML=athletes.map(a=>`<option value="${esc(a.id)}" ${a.id===aid?"selected":""}>${esc(a.name)}</option>`).join("")+(FB&&(FB.role==="owner"||FB.role==="editor")?`<option value="__add">${esc(X.addAth)}</option>`:"");s.disabled=athletes.length<2&&!(FB&&(FB.role==="owner"||FB.role==="editor"));
 $("addN").placeholder=X.addPh;$("addOk").textContent=X.addOk;$("addX").textContent=X.cancel}
 $("ath").addEventListener("change",e=>{const v=e.target.value;if(v==="__add"){$("addF").hidden=false;$("addN").focus();e.target.value=aid;return}switchAth(v)});
 $("addX").addEventListener("click",()=>{$("addF").hidden=true;$("addN").value=""});
-$("addF").addEventListener("submit",async e=>{e.preventDefault();const name=$("addN").value.trim().slice(0,30);if(!name)return;
+$("addF").addEventListener("submit",async e=>{e.preventDefault();const name=$("addN").value.trim().slice(0,30);if(!name)return;const g=$("addG").value.trim().toLowerCase();
+if(g&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(g))return;
 let id=name.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");if(!id||athletes.some(a=>a.id===id))id="a"+Date.now().toString(36);
-const list=athletes.concat([{id,name}]);
-if(db){try{await db.doc("shared/athletes").set({list})}catch(err){say(ro?"s_ro":"s_err");return}}else{athletes=list;put("athletes",athletes)}
-athletes=list;$("addF").hidden=true;$("addN").value="";switchAth(id)});
+pendingAid=id;try{await db.doc("athletes/"+id).set({name,emails:g?[g]:[]})}catch(err){pendingAid=null;say(ro?"s_ro":"s_err");return}
+$("addF").hidden=true;$("addN").value="";$("addG").value="";if(g)showInvite(name,g)});
 renderAth();
-let FB=null,access={editors:[],viewers:[]};
-const MEMX={zh:{memT:"成員管理",memN:"只有你（擁有者）看得到這裡。加入對方的 Google 帳號 email，對方用 Google 登入即可使用。",ed:"編輯者",vw:"檢視者",add:"加入",rm:"移除",close:"關閉",mem:"成員",out:"登出",none:"還沒有成員"},
-en:{memT:"Members",memN:"Only you (the owner) see this. Add someone's Google account email; they sign in with Google.",ed:"Editor",vw:"Viewer",add:"Add",rm:"Remove",close:"Close",mem:"Members",out:"Sign out",none:"No members yet"},
-ja:{memT:"メンバー管理",memN:"オーナーのみ表示。相手のGoogleアカウントのメールを追加すると、Googleでログインして利用できます。",ed:"編集者",vw:"閲覧者",add:"追加",rm:"削除",close:"閉じる",mem:"メンバー",out:"ログアウト",none:"メンバーはまだいません"}};
+access={editors:[],viewers:[]};subOnce=false;
+const MEMX={zh:{memT:"教練團隊",memN:"這裡的人看得到所有學員（體能教練、物理治療師）。編輯者可修改，檢視者只能看。",memAT:"學員帳號",memAN:"每位學員只看得到自己的資料。輸入學員（或家長）的 Gmail，按「加入」會開邀請信。",inv:"邀請",invT:"寄出邀請",invN:"按「用 Gmail 寄出」會開好一封信，確認後按傳送即可。",gmail:"用 Gmail 寄出",copy:"複製文字",copied:"已複製",msg:(n,e,u)=>`${n} 你好，\n\n邀請你使用 Pro Plan 訓練計畫：\n${u}\n\n請用這個 Gmail（${e}）按「Google 登入」即可，不需要另外註冊。\n建議用 Safari 或 Chrome 開啟（LINE 內建瀏覽器無法登入）。\n\n教練`,subj:"Pro Plan 訓練計畫邀請",ed:"編輯者",vw:"檢視者",add:"加入",rm:"移除",close:"關閉",mem:"成員",out:"登出",none:"還沒有成員"},
+en:{memT:"Coaching team",memN:"People here can see every athlete (S&C coach, physio). Editors can change things; viewers can only look.",memAT:"Athlete accounts",memAN:"Each athlete only sees their own data. Enter the athlete's (or parent's) Gmail and press Add to open an invitation.",inv:"Invite",invT:"Send invitation",invN:"“Send with Gmail” opens a ready-made email; review it and press Send.",gmail:"Send with Gmail",copy:"Copy text",copied:"Copied",msg:(n,e,u)=>`Hi ${n},\n\nYou're invited to the Pro Plan training plan:\n${u}\n\nSign in with Google using this Gmail (${e}); no other sign-up needed.\nPlease open it in Safari or Chrome (LINE's in-app browser can't sign in).\n\nCoach`,subj:"Pro Plan invitation",ed:"Editor",vw:"Viewer",add:"Add",rm:"Remove",close:"Close",mem:"Members",out:"Sign out",none:"No members yet"},
+ja:{memT:"コーチチーム",memN:"ここの人は全選手を閲覧できます（S&Cコーチ、理学療法士）。編集者は変更可、閲覧者は表示のみ。",memAT:"選手アカウント",memAN:"各選手は自分のデータだけ見られます。選手（または保護者）のGmailを入力し「追加」で招待メールを作成。",inv:"招待",invT:"招待を送る",invN:"「Gmailで送る」で下書きが開きます。確認して送信してください。",gmail:"Gmailで送る",copy:"コピー",copied:"コピーしました",msg:(n,e,u)=>`${n}さん\n\nPro Plan トレーニング計画に招待します：\n${u}\n\nこのGmail（${e}）で「Googleでログイン」してください。登録は不要です。\nSafariかChromeで開いてください（LINE内ブラウザではログインできません）。\n\nコーチ`,subj:"Pro Plan 招待",ed:"編集者",vw:"閲覧者",add:"追加",rm:"削除",close:"閉じる",mem:"メンバー",out:"ログアウト",none:"メンバーはまだいません"}};
 function renderMem(){const M=MEMX[lang];$("memT").textContent=M.memT;$("memN").textContent=M.memN;$("memX").textContent=M.close;$("memAdd").textContent=M.add;
 $("memR").innerHTML=`<option value="editors">${M.ed}</option><option value="viewers">${M.vw}</option>`;$("memB").textContent=M.mem;$("outB").textContent=M.out;
 const rows=[...access.editors.map(e=>[e,"editors"]),...access.viewers.map(e=>[e,"viewers"])];
 $("memL").innerHTML=rows.length?rows.map(([e,r])=>`<div class="li" style="grid-template-columns:minmax(0,1fr) auto auto"><span class="s">${esc(e)}</span><span class="tag ${r==="editors"?"a":""}">${r==="editors"?M.ed:M.vw}</span><button class="btn g" data-rm="${esc(e)}">${M.rm}</button></div>`).join(""):`<p class="note" style="padding:12px 14px;margin:0">${M.none}</p>`;
-$("memL").querySelectorAll("[data-rm]").forEach(b=>b.addEventListener("click",()=>saveAccess(b.dataset.rm,null)))}
+$("memL").querySelectorAll("[data-rm]").forEach(b=>b.addEventListener("click",()=>saveAccess(b.dataset.rm,null)));
+$("memL").querySelectorAll(".li").forEach((li,i)=>{const e=rows[i]&&rows[i][0];if(!e)return;const b=document.createElement("button");b.className="btn g";b.textContent=M.inv;b.onclick=()=>showInvite("",e);li.insertBefore(b,li.lastElementChild);li.style.gridTemplateColumns="minmax(0,1fr) auto auto auto"});
+$("memAT").textContent=M.memAT;$("memAN").textContent=M.memAN;
+$("memA").innerHTML=athletes.map(a=>`<div class="ath"><div class="athh"><b>${esc(a.name)}</b></div>${(a.emails||[]).map(e=>`<div class="li" style="grid-template-columns:minmax(0,1fr) auto auto"><span class="s">${esc(e)}</span><button class="btn g" data-inv="${esc(a.id)}|${esc(e)}">${M.inv}</button><button class="btn g" data-arm="${esc(a.id)}|${esc(e)}">${M.rm}</button></div>`).join("")}<form class="row athf" data-aid="${esc(a.id)}"><div><input type="email" required placeholder="name@gmail.com"></div><button class="btn" type="submit">${M.add}</button></form></div>`).join("");
+$("memA").querySelectorAll("[data-inv]").forEach(b=>b.addEventListener("click",()=>{const [i,e]=b.dataset.inv.split("|");const a=athletes.find(x=>x.id===i);showInvite(a?a.name:"",e)}));
+$("memA").querySelectorAll("[data-arm]").forEach(b=>b.addEventListener("click",async()=>{const [i,e]=b.dataset.arm.split("|");const a=athletes.find(x=>x.id===i);if(!a)return;try{await db.doc("athletes/"+i).update({emails:(a.emails||[]).filter(x=>x!==e)})}catch(err){say("s_err")}}));
+$("memA").querySelectorAll(".athf").forEach(f=>f.addEventListener("submit",async ev=>{ev.preventDefault();const inp=f.querySelector("input"),e=inp.value.trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e))return;const a=athletes.find(x=>x.id===f.dataset.aid);if(!a)return;
+try{await db.doc("athletes/"+a.id).update({emails:[...new Set([...(a.emails||[]),e])]});inp.value="";showInvite(a.name,e)}catch(err){say("s_err")}}))}
+const SITE="https://liusiaoming.github.io/proplan/";
+function showInvite(name,email){const M=MEMX[lang],body=M.msg(name||"",email,SITE);$("inv").hidden=false;$("invT").textContent=M.invT+"："+email;$("invN").textContent=M.invN;$("invM").value=body;
+$("invG").textContent=M.gmail;$("invG").href="https://mail.google.com/mail/?view=cm&fs=1&to="+encodeURIComponent(email)+"&su="+encodeURIComponent(M.subj)+"&body="+encodeURIComponent(body);
+$("invL").href="https://line.me/R/share?text="+encodeURIComponent(body);$("invC").textContent=M.copy;$("invX").textContent=M.close;$("invS").textContent=""}
+$("invM").addEventListener("input",()=>{const M=MEMX[lang],b=$("invM").value,to=($("invT").textContent.split("：")[1]||"");$("invG").href="https://mail.google.com/mail/?view=cm&fs=1&to="+encodeURIComponent(to)+"&su="+encodeURIComponent(M.subj)+"&body="+encodeURIComponent(b);$("invL").href="https://line.me/R/share?text="+encodeURIComponent(b)});
+$("invC").addEventListener("click",()=>{try{navigator.clipboard.writeText($("invM").value).then(()=>$("invS").textContent=MEMX[lang].copied)}catch(e){}});
+$("invX").addEventListener("click",()=>{$("inv").hidden=true});
 async function saveAccess(email,role){const a={editors:access.editors.filter(x=>x!==email),viewers:access.viewers.filter(x=>x!==email)};if(role)a[role].push(email);
 try{await db.doc("config/access").set(a)}catch(e){say("s_err")}}
-$("memF").addEventListener("submit",e=>{e.preventDefault();const v=$("memE").value.trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v))return;saveAccess(v,$("memR").value);$("memE").value=""});
+$("memF").addEventListener("submit",e=>{e.preventDefault();const v=$("memE").value.trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v))return;saveAccess(v,$("memR").value);$("memE").value="";showInvite("",v)});
 $("memB").addEventListener("click",()=>{$("mem").hidden=false;window.scrollTo&&window.scrollTo(0,0)});$("memX").addEventListener("click",()=>{$("mem").hidden=true});
 $("outB").addEventListener("click",()=>FB&&FB.signOut());
 document.querySelectorAll("#lang button").forEach(b=>b.addEventListener("click",()=>{if(FB)renderMem()}));
@@ -525,10 +549,16 @@ document.querySelectorAll("#lang button").forEach(b=>b.addEventListener("click",
 FB=await window.fbReady;db=FB.db;assets=FB.assets;
 $("who").hidden=false;$("whoE").textContent=FB.email;renderMem();
 if(FB.role==="owner"){$("memB").hidden=false;db.doc("config/access").onSnapshot(s=>{const d=s.exists?s.data()||{}:{};access={editors:(d.editors||[]).map(String),viewers:(d.viewers||[]).map(String)};renderMem()},e=>{})}
-db.doc("shared/athletes").onSnapshot(s=>{const l=s.exists&&Array.isArray((s.data()||{}).list)?s.data().list.filter(a=>a&&a.id&&a.name).map(a=>({id:String(a.id),name:String(a.name)})):[{id:"stephany",name:"Stephany"}];
-athletes=l.length?l:[{id:"stephany",name:"Stephany"}];if(!athletes.some(a=>a.id===aid))switchAth(athletes[0].id);else{renderAth();document.title="Pro Plan："+aname();renderPros()}},e=>{});
-subscribe();
+const staff=FB.role!=="athlete";let migrated=false;
+(staff?db.collection("athletes"):db.collection("athletes").where("emails","array-contains",FB.email)).onSnapshot(async q=>{
+let l=q.docs.map(x=>{const v=x.data()||{};return{id:x.id,name:String(v.name||x.id),emails:Array.isArray(v.emails)?v.emails.map(String):[]}}).sort((a,b)=>a.name.localeCompare(b.name));
+if(!l.length&&FB.role==="owner"&&!migrated){migrated=true;let old=[{id:"stephany",name:"Stephany"}];try{const s=await db.doc("shared/athletes").get();const d=s.exists?s.data()||{}:{};if(Array.isArray(d.list)&&d.list.length)old=d.list}catch(e){}
+for(const a of old){try{await db.doc("athletes/"+a.id).set({name:String(a.name),emails:[]})}catch(e){}}return}
+athletes=l;if(!athletes.length){$("ath").innerHTML="";return}
+if(pendingAid&&athletes.some(a=>a.id===pendingAid)){const p=pendingAid;pendingAid=null;switchAth(p)}else if(!athletes.some(a=>a.id===aid)||!subOnce){subOnce=true;switchAth(athletes.some(a=>a.id===aid)?aid:athletes[0].id)}else{renderAth();document.title="Pro Plan："+aname();renderPros()}
+renderMem()},e=>{});
 if(FB.role==="viewer")lockRO();
+if(FB.role==="athlete"){document.body.classList.add("isAth")}
 })();}
 </script>
 <script type="module">
@@ -542,8 +572,8 @@ const conv=e=>{throw {code:e&&e.code==="permission-denied"?"invalid_argument":"u
 const ws=s=>({id:s.id,exists:s.exists(),data:()=>s.data(),metadata:s.metadata});
 const mkDoc=p=>{const r=F.doc(fs,p);return{id:r.id,path:p,get:async()=>ws(await F.getDoc(r)),set:d=>F.setDoc(r,d).catch(conv),update:d=>F.setDoc(r,d,{merge:true}).catch(conv),delete:()=>F.deleteDoc(r).catch(conv),
 onSnapshot:(n,e)=>F.onSnapshot(r,s=>n(ws(s)),err=>e&&e({code:"unavailable",message:err.message}))}};
-const mkCol=(p,o)=>({path:p,doc:id=>mkDoc(p+"/"+id),orderBy:f=>mkCol(p,f),add:async d=>{const r=await F.addDoc(F.collection(fs,p),d).catch(conv);return mkDoc(p+"/"+r.id)},
-onSnapshot:(n,e)=>{const c=F.collection(fs,p);return F.onSnapshot(o?F.query(c,F.orderBy(o)):c,s=>n({docs:s.docs.map(ws),size:s.size,empty:s.empty,metadata:s.metadata}),err=>e&&e({code:"unavailable"}))}});
+const mkCol=(p,o,w)=>({path:p,doc:id=>mkDoc(p+"/"+id),orderBy:f=>mkCol(p,f,w),where:(f,op,v)=>mkCol(p,o,[f,op,v]),add:async d=>{const r=await F.addDoc(F.collection(fs,p),d).catch(conv);return mkDoc(p+"/"+r.id)},
+onSnapshot:(n,e)=>{const c=F.collection(fs,p);const qc=[];if(w)qc.push(F.where(w[0],w[1],w[2]));if(o)qc.push(F.orderBy(o));return F.onSnapshot(qc.length?F.query(c,...qc):c,s=>n({docs:s.docs.map(ws),size:s.size,empty:s.empty,metadata:s.metadata}),err=>e&&e({code:"unavailable"}))}});
 const DB={doc:mkDoc,collection:p=>mkCol(p)};
 let ASSETS=null;
 if(C.storage){const st=S.getStorage(app);ASSETS={upload:async f=>{const path="photos/"+Date.now()+"-"+Math.random().toString(36).slice(2,8)+"."+((f.name.split(".").pop()||"jpg").replace(/[^a-z0-9]/gi,"").slice(0,5));const r=S.ref(st,path);await S.uploadBytes(r,f,{contentType:f.type});return{id:path,url:await S.getDownloadURL(r)}},delete:async p=>S.deleteObject(S.ref(st,p))}}
@@ -555,8 +585,9 @@ A.onAuthStateChanged(auth,async u=>{
 if(!u){if(started){location.reload();return}gate.hidden=false;btn.hidden=false;return}
 const email=(u.email||"").toLowerCase();let role=null;
 if(email===String(C.ownerEmail||"").toLowerCase())role="owner";
-else{try{const s=await F.getDoc(F.doc(fs,"config/access"));const d=s.data()||{};const has=k=>(d[k]||[]).map(x=>String(x).toLowerCase()).includes(email);role=has("editors")?"editor":has("viewers")?"viewer":null}catch(e){role=null}}
-if(!role){gate.hidden=false;btn.hidden=false;msg.innerHTML="";msg.append("此帳號尚未開通："+email,document.createElement("br"),"請把這個 email 傳給教練加入成員。");btn.querySelector("span").textContent="換一個帳號";await A.signOut(auth);return}
+else{try{const s=await F.getDoc(F.doc(fs,"config/access"));const d=s.data()||{};const has=k=>(d[k]||[]).map(x=>String(x).toLowerCase()).includes(email);role=has("editors")?"editor":has("viewers")?"viewer":null}catch(e){role=null}
+if(!role){try{const q=await F.getDocs(F.query(F.collection(fs,"athletes"),F.where("emails","array-contains",email),F.limit(1)));if(!q.empty)role="athlete"}catch(e){}}}
+if(!role){gate.hidden=false;btn.hidden=false;msg.innerHTML="";msg.append("此帳號尚未開通："+email,document.createElement("br"),"請把這個 Gmail 傳給教練開通。");btn.querySelector("span").textContent="換一個帳號";await A.signOut(auth);return}
 gate.hidden=true;started=true;
 window.__fbResolve({db:DB,assets:ASSETS,role,email,signOut:()=>A.signOut(auth)});
 });

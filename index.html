@@ -225,6 +225,17 @@ button.gc{cursor:pointer}
 .inv{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:16px}.inv[hidden]{display:none}
 .invb{background:var(--bg);border-radius:14px;padding:18px;max-width:520px;width:100%;display:grid;gap:10px}
 .invb textarea{width:100%;font:15px/1.5 var(--ff);padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.invb.setup{max-height:calc(100dvh - 32px);overflow:auto;max-width:560px}
+.setup label{display:grid;gap:4px;font-size:14px;font-weight:600}
+.setup input,.setup select,.setup textarea{min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:16px var(--ff)}
+.ssk{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
+.ssk .skb button{min-height:32px}
+.sfx{min-height:36px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);font:600 13px var(--ff);cursor:pointer}
+.sfx[aria-pressed=true]{border-color:#e5484d;color:#e5484d;background:light-dark(#fdecec,#3a1416)}
+.focus{border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:grid;gap:8px}
+.focus .fch{display:flex;flex-wrap:wrap;gap:6px}
+.focus .fc{border:1px solid #e5484d;color:#e5484d;border-radius:999px;padding:2px 10px;font-size:14px;font-weight:600}
+.tag.f{background:light-dark(#fdecec,#3a1416);color:#e5484d}
 .invb a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .ath{border-top:1px solid var(--line);padding:10px 14px}.ath:first-child{border-top:0}.athh{margin-bottom:6px}
 .ath .li{padding:6px 0;border-top:0}.athf input{font:16px var(--ff);width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
@@ -242,12 +253,21 @@ button.gc{cursor:pointer}
 <nav><div class="wrap tabs" id="tabs"></div></nav>
 
 <main class="wrap">
+<div class="inv" id="setup" hidden><form class="invb setup" id="setF"><h3 id="sT"></h3><p class="note" id="sN" style="margin:0"></p>
+<label id="sLinkW"><span id="sLinkL"></span><select id="sLink"></select></label>
+<label><span id="sNameL"></span><input id="sName" maxlength="30" required></label>
+<label><span id="sMailL"></span><input id="sMail" type="email" inputmode="email" autocomplete="off" placeholder="name@gmail.com"></label>
+<label><span id="sDuprL"></span><input id="sDupr" type="number" step="0.001" min="2" max="8" inputmode="decimal" placeholder="3.500" required></label>
+<div><b id="sSkL"></b><p class="note" id="sSkN" style="margin:2px 0 6px"></p><div id="sSk"></div></div>
+<label><span id="sNoteL"></span><textarea id="sNote" rows="2" maxlength="300"></textarea></label>
+<div class="row"><button class="btn" type="submit" id="sOk"></button><button class="btn g" type="button" id="sX"></button></div><p class="note" id="sMsg" role="status" style="margin:0"></p></form></div>
 <div class="inv" id="inv" hidden><div class="invb"><h3 id="invT"></h3><p class="note" id="invN"></p><textarea id="invM" rows="6"></textarea><div class="row"><a class="btn" id="invG" target="_blank" rel="noopener"></a><a class="btn g" id="invL" target="_blank" rel="noopener">LINE</a><button class="btn g" id="invC"></button><button class="btn g" id="invX"></button></div><p class="note" id="invS"></p></div></div>
 <section class="mem" id="mem" hidden><div class="sh"><h2 id="memT"></h2><button class="btn g" id="memX"></button></div><p class="note" id="memN"></p>
 <form class="row" id="memF"><div><input type="email" id="memE" required placeholder="name@gmail.com"></div><select id="memR"></select><button class="btn" type="submit" id="memAdd"></button></form>
 <div class="list" id="memL" style="margin-top:12px"></div><h3 id="memAT" style="margin-top:24px"></h3><p class="note" id="memAN"></p><div class="list" id="memA" style="margin-top:8px"></div></section>
 <section class="view" id="v-overview">
 <div class="kpis" id="kpis"></div>
+<div class="sec" id="focusS" hidden><div class="focus" id="focus"></div></div>
 <div class="sec"><div class="sh"><h2 id="t_road"></h2><span class="note" id="t_roadNote"></span></div><div class="road" id="road"></div></div>
 <div class="sec"><div class="sh"><h2 id="mxT"></h2></div><p class="note" id="mxNote" style="margin:-6px 0 10px"></p><div class="chips" id="mxPh" style="margin-top:4px"></div><div class="skg" id="mx"></div><p class="note" id="mxl"></p></div>
 <div class="sec"><div class="sh"><h2 id="t_log"></h2><span class="note" id="t_chartNote"></span></div>
@@ -302,6 +322,13 @@ const EX={zh:{ath:"選手",coa:"教練",wk:"本週課表",wkp:(a,b)=>`${a} / ${b
 en:{ath:"Athlete",coa:"Coach",wk:"This week's sessions",wkp:(a,b)=>`${a} / ${b} confirmed`,ckHelp:"Athlete taps “Athlete” when done; coach taps “Coach” to confirm. Both see it live.",k5:"This week",must:"This month's targets",wfocus:"Week focus",path:["Build DUPR in Taiwan","Asian amateur events","PPA Asia 125 points","Pro qualifiers"],pathNote:"Pro entry is ranked by PPA points first, then DUPR.",goalL:"Goal",none:"None",addAth:"+ Add athlete",addPh:"Name",addOk:"Add",cancel:"Cancel",gT:"Goal grid (Ohtani style)",gLead:"The mandala chart Shohei Ohtani used in high school: one big goal in the center, 8 requirements around it, each broken into 8 daily actions. Tap a square to see its actions; tick each one once done.",gTap:"Tap a pillar on the left, then any square on the right for how-to and target",gHow:"How",gOk:"Target",gMark:"Mark done",gUndo:"Undo",gNext:"Next",gDone:"Done",mx:"Skill focus",mxNote:"Pick a phase to see which skills to train. The blue bar is the coach's current rating (1–5); tap a block to change it. Synced for both.",mxL:["Main focus","Build","Maintain"],mxCur:"Now",mxOff:"Not trained this phase",mxD:["Most of the time this phase","Every week","Quick review only"],tabNames:["Overview","Goal grid","Training","Mental","Events","Coach","Pro Insights"],mindLead:"What elite athletes do under pressure and day to day. Three groups: in the match, before the match, every day. Tick each one once it's automatic; synced for both.",mg:["In the match (under pressure)","Before the match","Every day"],when:"When",how:"How",mastered:"Mastered",mindNote:"Summarized from sport-psychology research and reporting. For ongoing anxiety, consider a sport psychologist.",tabPros:"Pro Insights",prosLead:"What top players have said in interviews and podcasts, and how to use it in Stephany's training.",apply:"For Stephany",srcL:"Source",prosNote:"Quotes are short excerpts; summaries are paraphrased. Open the source for full context.",help:"Athlete taps “Athlete” when done; coach taps “Coach” to confirm. Synced live.",media:"Videos & photos this week",urlPh:"Paste a YouTube or Google Drive link",notePh2:"Note, e.g. 12:30 third-shot error",addLink:"Add link",addPhoto:"Upload photo",upl:"Uploading…",tooBig:"Photos must be under 20 MB; upload videos to YouTube or Drive and paste the link",badUrl:"Paste a link starting with https://",needSync:"Sign in to save videos and photos",noPhoto:"Photo upload isn't enabled yet (needs the Firebase Blaze plan). Paste an album or video link instead",mEmpty:"No videos or photos this week yet",del:"Delete",video:"Video"},
 ja:{ath:"選手",coa:"コーチ",wk:"今週のメニュー",wkp:(a,b)=>`${a} / ${b} 確認済み`,ckHelp:"選手は終わったら「選手」、コーチは確認したら「コーチ」をタップ。両者にすぐ反映。",k5:"今週のメニュー",must:"今月の達成目標",wfocus:"今週のポイント",path:["台湾でDUPRを上げる","アジアのアマ大会","PPA Asia 125でポイント","プロ予選"],pathNote:"プロ枠はPPAポイント順、ポイントがなければDUPR順。",goalL:"目標",none:"なし",addAth:"＋ 選手を追加",addPh:"名前を入力",addOk:"追加",cancel:"キャンセル",gT:"目標マンダラ（大谷翔平式）",gLead:"大谷翔平が高校時代に使ったマンダラチャート。中心に大目標、周りに8つの要素、各要素を毎日できる8つの行動に分解。マスをタップして確認し、できたらチェック。",gTap:"左の要素を選び、右のマスで「やり方」と「達成基準」を表示",gHow:"やり方",gOk:"達成基準",gMark:"完了にする",gUndo:"取り消す",gNext:"次へ",gDone:"完了",mx:"技術の重点",mxNote:"期を選ぶと、その時期に練習する技術がわかります。青いバーはコーチの現在評価（1〜5）、マスをタップで変更。双方に同期。",mxL:["重点","強化","維持"],mxCur:"現在",mxOff:"この期は練習しない",mxD:["この期で最も時間を使う","毎週練習","軽く復習"],tabNames:["概要","マンダラ","トレーニング","メンタル","大会","コーチ","トップ選手の言葉"],mindLead:"トップアスリートが緊張時と日常に行うメンタルトレーニング。試合中・試合前・日常の3分類。身についたらチェック、双方に同期。",mg:["試合中（緊張したとき）","試合前","日常"],when:"使う場面",how:"やり方",mastered:"習得済み",mindNote:"スポーツ心理学の研究・報道をもとに整理。不安が続く場合はスポーツ心理士への相談を。",tabPros:"トップ選手の言葉",prosLead:"トップ選手がインタビューやポッドキャストで語った要点と、Stephanyの練習への活かし方。",apply:"Stephanyへ",srcL:"出典",prosNote:"英文は原文の抜粋、説明は要約です。全文は出典へ。",help:"終わったら「選手」、コーチは確認したら「コーチ」。すぐ同期。",media:"今週の動画と写真",urlPh:"YouTube または Google Drive のリンクを貼る",notePh2:"メモ例：12:30 3球目のミス",addLink:"リンクを追加",addPhoto:"写真をアップロード",upl:"アップロード中…",tooBig:"写真は20MB未満。動画はYouTubeかDriveに上げてリンクを貼ってください",badUrl:"https:// で始まるリンクを貼ってください",needSync:"ログインすると動画と写真を保存できます",noPhoto:"写真アップロードは未設定です（Firebase Blazeプランが必要）。アルバムや動画のリンクを貼ってください",mEmpty:"今週の動画・写真はまだありません",del:"削除",video:"動画"}};
 const TABS=["overview","goals","training","mind","events","coach","pros"];
+const SX={zh:{newT:"建立 Pro 計畫",editT:"PRO 評估",newN:"填寫目前 DUPR、各項技能評比和需要加強的地方，計畫會依照起始 DUPR 自動調整每月目標。",editN:"更新後會同步到總覽與技術重點。",link:"選手",linkNew:"＋ 建立新選手",name:"姓名",mail:"選手 Gmail（選手用這個帳號登入）",dupr:"目前 DUPR（雙打）",sk:"各類技能評比",skN:"1 剛開始學 · 2 偶爾成功 · 3 練習中穩定 · 4 比賽中穩定 · 5 得分武器。右邊按「加強」標記需要加強的技能。",fx:"加強",note:"其他需要加強的地方",ok:"儲存",x:"取消",bad:"請填 2.000–8.000 之間的 DUPR",badMail:"Gmail 格式不正確",saving:"儲存中…",err:"儲存失敗，請稍後再試",fT:"教練評估：需要加強",fBase:"起始 DUPR",fNone:"尚未標記需要加強的技能",fEdit:"編輯評估",fSetup:"填寫 PRO 評估",fEmpty:"這位選手還沒有 PRO 評估。"},
+en:{newT:"Create a Pro Plan",editT:"PRO assessment",newN:"Enter the current DUPR, a rating for each skill and what needs work. Monthly targets adjust to the starting DUPR.",editN:"Changes sync to the overview and skill focus.",link:"Athlete",linkNew:"+ New athlete",name:"Name",mail:"Athlete's Gmail (used to sign in)",dupr:"Current DUPR (doubles)",sk:"Skill ratings",skN:"1 Just learning · 2 Sometimes · 3 Steady in drills · 4 Steady in games · 5 Weapon. Tap “Focus” on skills that need work.",fx:"Focus",note:"Other things to work on",ok:"Save",x:"Cancel",bad:"Enter a DUPR between 2.000 and 8.000",badMail:"Check the Gmail address",saving:"Saving…",err:"Couldn't save. Please try again",fT:"Coach assessment: needs work",fBase:"Starting DUPR",fNone:"No focus skills marked yet",fEdit:"Edit assessment",fSetup:"Fill in PRO assessment",fEmpty:"This athlete has no PRO assessment yet."},
+ja:{newT:"Pro プランを作成",editT:"PRO 評価",newN:"現在の DUPR、各スキルの評価、強化ポイントを入力。月ごとの目標は開始時の DUPR に合わせて自動調整されます。",editN:"更新すると概要と技術の重点に反映されます。",link:"選手",linkNew:"＋ 新しい選手",name:"名前",mail:"選手の Gmail（ログイン用）",dupr:"現在の DUPR（ダブルス）",sk:"各スキルの評価",skN:"1 習い始め · 2 時々できる · 3 練習で安定 · 4 試合で安定 · 5 得点源。強化が必要なスキルは「強化」をタップ。",fx:"強化",note:"その他の強化ポイント",ok:"保存",x:"キャンセル",bad:"2.000〜8.000 の DUPR を入力してください",badMail:"Gmail の形式を確認してください",saving:"保存中…",err:"保存できませんでした",fT:"コーチ評価：強化ポイント",fBase:"開始時 DUPR",fNone:"強化スキルはまだありません",fEdit:"評価を編集",fSetup:"PRO 評価を入力",fEmpty:"この選手の PRO 評価はまだありません。"}};
+const QS=new URLSearchParams(location.search),qa=(QS.get("a")||"").replace(/[^A-Za-z0-9_-]/g,"").slice(0,40);let qaDone=false;
+const curA=()=>athletes.find(a=>a.id===aid)||{};
+function tgtOf(i){const t=MT.tgt,b=+curA().base;if(!(b>=2&&b<=8))return t[i];return Math.min(6.5,Math.round((t[i]+(b+0.1-t[0]))*10)/10)}
+
 const K="t1pro:";
 const get=(k,d)=>{try{const v=localStorage.getItem(K+k);return v?JSON.parse(v):d}catch(e){return d}};
 const put=(k,v)=>{try{localStorage.setItem(K+k,JSON.stringify(v))}catch(e){}};
@@ -361,17 +388,53 @@ function renderOverview(){
 const last=dupr.length?dupr[dupr.length-1]:null,nt=nextTrip(),wd=wkDone(cur,wk);
 $("kpis").innerHTML=[
 `<div class="kpi"><span>${U.k1}</span><b>M${cur+1}</b><small>${mLabel(cur)}・${U.phases[MT.phase[cur]]}</small></div>`,
-`<div class="kpi"><span>${U.k2}</span><b>${last?esc(Number(last.v).toFixed(2)):"—"}</b><small>${U.tgt} ${MT.tgt[cur].toFixed(1)}</small></div>`,
+`<div class="kpi"><span>${U.k2}</span><b>${last?esc(Number(last.v).toFixed(2)):"—"}</b><small>${U.tgt} ${tgtOf(cur).toFixed(1)}</small></div>`,
 `<div class="kpi"><span>${X.k5}</span><b>${wd} / ${L.WEEK.length}</b><small>${U.k4} ${kDone(cur)} / ${L.M[cur].k.length}</small><div class="prog"><i style="width:${Math.round(wd/L.WEEK.length*100)}%"></i></div></div>`,
 `<div class="kpi next"><span>${U.k3}</span><b>${nt<0?"—":trip(nt).name}</b><small>${nt<0?"":`${mLabel(nt)}・${trip(nt).city}`}</small></div>`].join("");
-$("road").innerHTML=L.M.map((m,i)=>`<button class="cell ${i===cur?"cur":""}" data-i="${i}"><span class="m">${U.mShort(MT.mo[i])}${MT.trips[i][0]==="out"?'<span class="fly">✈</span>':""}</span><span class="v">${MT.tgt[i].toFixed(1)}</span><span class="p">${U.phases[MT.phase[i]]}</span></button>`).join("");
+$("road").innerHTML=L.M.map((m,i)=>`<button class="cell ${i===cur?"cur":""}" data-i="${i}"><span class="m">${U.mShort(MT.mo[i])}${MT.trips[i][0]==="out"?'<span class="fly">✈</span>':""}</span><span class="v">${tgtOf(i).toFixed(1)}</span><span class="p">${U.phases[MT.phase[i]]}</span></button>`).join("");
 $("road").querySelectorAll(".cell").forEach(c=>c.addEventListener("click",()=>{cur=+c.dataset.i;wk=0;location.hash="training"}));
-renderMatrix();list();if(tab==="overview")drawChart()}
+renderFocus();renderMatrix();list();if(tab==="overview")drawChart()}
+function renderFocus(){const a=curA(),Z=SX[lang],S=P.SKILLS||[],ed=FB&&(FB.role==="owner"||FB.role==="editor"),has=a.base>0||(a.focus||[]).length||a.fnote;
+const box=$("focusS");if(!box)return;box.hidden=!has&&!ed;if(box.hidden)return;
+$("focus").innerHTML=has?`<div class="sh" style="margin:0"><h2 style="margin:0">${Z.fT}</h2>${ed?`<button class="btn g" id="fEd">${Z.fEdit}</button>`:""}</div>
+${a.base>0?`<p class="note" style="margin:0">${Z.fBase} <b>${a.base.toFixed(3)}</b></p>`:""}
+${(a.focus||[]).length?`<div class="fch">${a.focus.filter(i=>S[i]).map(i=>`<span class="fc">${esc(S[i][lang])}${rating[i]?" · "+rating[i]:""}</span>`).join("")}</div>`:`<p class="note" style="margin:0">${Z.fNone}</p>`}
+${a.fnote?`<p style="margin:0">${esc(a.fnote)}</p>`:""}`:`<div class="sh" style="margin:0"><span class="note">${Z.fEmpty}</span><button class="btn" id="fEd">${Z.fSetup}</button></div>`;
+const b=$("fEd");if(b)b.onclick=()=>openSetup(a)}
+let sR={},sF=new Set(),sEdit=null;
+function openSetup(a){const Z=SX[lang],S=P.SKILLS||[];sEdit=a&&a.id?a:null;
+const ed=!!sEdit;$("sT").textContent=ed?Z.editT+"："+sEdit.name:Z.newT;$("sN").textContent=ed?Z.editN:Z.newN;
+["sNameL","sMailL","sDuprL","sSkL","sSkN","sNoteL"].forEach((k,j)=>$(k).textContent=[Z.name,Z.mail,Z.dupr,Z.sk,Z.skN,Z.note][j]);$("sOk").textContent=Z.ok;$("sX").textContent=Z.x;$("sMsg").textContent="";$("sLinkL").textContent=Z.link;
+$("sLinkW").hidden=ed||!qa||!athletes.length;$("sLink").innerHTML=`<option value="">${esc(Z.linkNew)}</option>`+athletes.filter(x=>!x.tp).map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join("");
+const fill=x=>{$("sName").value=x?x.name:"";$("sMail").value=x&&x.emails&&x.emails[0]||"";const last=x&&x.id===aid&&dupr.length?dupr[dupr.length-1].v:(x&&x.base||"");$("sDupr").value=last?Number(last).toFixed(3):"";
+  sR=x&&x.id===aid?Object.assign({},rating):{};sF=new Set(x?x.focus||[]:[]);$("sNote").value=x?x.fnote||"":"";drawSk()};
+fill(sEdit);$("sLink").value="";$("sLink").onchange=()=>{const x=athletes.find(y=>y.id===$("sLink").value);fill(x||null)};
+$("setup").hidden=false;setTimeout(()=>$("sName").focus(),30)}
+function drawSk(){const Z=SX[lang],S=P.SKILLS||[];$("sSk").innerHTML=S.map((sk,i)=>`<div class="ssk"><span class="skn">${esc(sk[lang])}</span><span class="skb" role="group" aria-label="${esc(sk[lang])}">${[1,2,3,4,5].map(v=>`<button type="button" data-sr="${i}" data-v="${v}" class="${v<=(sR[i]||0)?"on":""}" aria-label="${v}"></button>`).join("")}</span><button type="button" class="sfx" data-sf="${i}" aria-pressed="${sF.has(i)}">${Z.fx}</button></div>`).join("");
+$("sSk").querySelectorAll("[data-sr]").forEach(b=>b.onclick=()=>{const i=+b.dataset.sr,v=+b.dataset.v;sR[i]=sR[i]===v?v-1:v;drawSk()});
+$("sSk").querySelectorAll("[data-sf]").forEach(b=>b.onclick=()=>{const i=+b.dataset.sf;sF.has(i)?sF.delete(i):sF.add(i);drawSk()})}
+$("sX").addEventListener("click",()=>{$("setup").hidden=true});
+$("setF").addEventListener("submit",async e=>{e.preventDefault();const Z=SX[lang];if(!db){$("sMsg").textContent=Z.err;return}
+const name=$("sName").value.trim().slice(0,30),mail=$("sMail").value.trim().toLowerCase(),v=parseFloat($("sDupr").value);
+if(!(v>=2&&v<=8)){$("sMsg").textContent=Z.bad;return}if(mail&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)){$("sMsg").textContent=Z.badMail;return}
+const linkTo=!sEdit&&$("sLink").value?athletes.find(x=>x.id===$("sLink").value):null,base=sEdit||linkTo;
+let id=base?base.id:(qa||name.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,""));if(!base&&(!id||athletes.some(a=>a.id===id)))id="a"+Date.now().toString(36);
+const emails=[...new Set([...(base&&base.emails||[]),...(mail?[mail]:[])])];
+const doc={name:name||(base&&base.name)||id,emails,focus:[...sF].sort((a,b)=>a-b),fnote:$("sNote").value.trim().slice(0,300)};
+if(!linkTo&&(!base||!(base.base>0)))doc.base=Math.round(v*1000)/1000;if(qa&&!sEdit)doc.tp=qa;
+$("sMsg").textContent=Z.saving;$("sOk").disabled=true;
+try{const r={};(P.SKILLS||[]).forEach((_,i)=>{r[i]=sR[i]||0});
+  if(base)await db.doc("athletes/"+id).update(doc);else{pendingAid=id;await db.doc("athletes/"+id).set(doc)}
+  await db.doc("progress/"+id).update({r});
+  const lastV=id===aid&&dupr.length?dupr[dupr.length-1].v:null;
+  if(lastV===null||Math.abs(lastV-v)>0.0005)await db.collection("athletes/"+id+"/dupr").add({d:new Date().toLocaleDateString("sv-SE"),v:Math.round(v*1000)/1000});
+  $("setup").hidden=true;if(base&&id!==aid)switchAth(id)}
+catch(err){pendingAid=null;$("sMsg").textContent=ro?U.s_ro:Z.err}finally{$("sOk").disabled=false}});
 let mxPh=null;
 function renderMatrix(){$("mxT").textContent=X.mx;$("mxNote").textContent=X.mxNote;const ph=mxPh===null?MT.phase[cur]:mxPh;const S=P.SKILLS||[];
 $("mxPh").innerHTML=U.phases.map((p,i)=>`<button data-ph="${i}" aria-pressed="${i===ph}">${i===MT.phase[cur]?"● ":""}${p}</button>`).join("");
 $("mxPh").querySelectorAll("[data-ph]").forEach(b=>b.addEventListener("click",()=>{mxPh=+b.dataset.ph;renderMatrix()}));
-const row=(s,i)=>{const r=rating[i]||0;return `<div class="sk"><span class="skn">${s[lang]}</span><span class="skb" role="group" aria-label="${s[lang]}">${[1,2,3,4,5].map(v=>`<button data-r="${i}" data-v="${v}" class="${v<=r?"on":""}" aria-label="${v}"></button>`).join("")}</span><span class="skv">${r||"–"}</span></div>`};
+const row=(s,i)=>{const r=rating[i]||0;return `<div class="sk"><span class="skn">${s[lang]}${(curA().focus||[]).includes(i)?` <span class="tag f">${SX[lang].fx}</span>`:""}</span><span class="skb" role="group" aria-label="${s[lang]}">${[1,2,3,4,5].map(v=>`<button data-r="${i}" data-v="${v}" class="${v<=r?"on":""}" aria-label="${v}"></button>`).join("")}</span><span class="skv">${r||"–"}</span></div>`};
 $("mx").innerHTML=[3,2,1].map(lv=>{const items=S.map((s,i)=>({s,i})).filter(o=>o.s.p[ph]===lv);if(!items.length)return "";return `<div class="skc l${lv}c"><div class="skh"><b>${X.mxL[3-lv]}</b><span>${X.mxD[3-lv]}</span></div>${items.map(o=>row(o.s,o.i)).join("")}</div>`}).join("");
 const off=S.filter(s=>!s.p[ph]).map(s=>s[lang]);$("mxl").textContent=off.length?`${X.mxOff}：${off.join("、")}`:"";
 $("mx").querySelectorAll("[data-r]").forEach(b=>b.addEventListener("click",()=>{if(ro)return;const i=b.dataset.r,v=+b.dataset.v,n=(rating[i]===v)?v-1:v;rating[i]=n;if(db)save({r:{[i]:n}});else aput("rating",rating);renderMatrix()}))}
@@ -381,7 +444,7 @@ const m=L.M[cur],w=m.w[wk],wd=wkDone(cur,wk),kd=kDone(cur),t=trip(cur),out=MT.tr
 $("train").innerHTML=`<div class="sh"><div class="mnav"><button id="pv" aria-label="prev">‹</button><strong>M${cur+1}・${mLabel(cur)}</strong><button id="nx" aria-label="next">›</button></div><span class="tag a">${U.phases[MT.phase[cur]]}</span></div>
 <h2 style="margin-top:14px">${m.t}</h2><p class="lead muted">${m.g}</p>
 <div class="must"><div class="mh"><h3>${X.must}</h3><span class="note">${U.done(kd,m.k.length)}</span></div>
-<div class="mstats"><div><span>${U.tgt} DUPR</span><b>${MT.tgt[cur].toFixed(1)}</b></div><div><span>${U.race}</span><b class="sm">${out?"✈ "+t.name:t.name}</b></div></div>
+<div class="mstats"><div><span>${U.tgt} DUPR</span><b>${tgtOf(cur).toFixed(1)}</b></div><div><span>${U.race}</span><b class="sm">${out?"✈ "+t.name:t.name}</b></div></div>
 <div class="chk">${m.k.map((k,j)=>{const id=cur+"-"+j,c=!!checks[id];return `<label><input type="checkbox" data-k="${id}" ${c?"checked":""}><span class="${c?"x":""}">${hl(k)}</span></label>`}).join("")}</div></div>
 <div class="wks">${m.w.map((x,j)=>`<button data-w="${j}" aria-pressed="${j===wk}"><b>${U.week(j+1)}</b> <span class="note">${wkDone(cur,j)}/${L.WEEK.length}</span><small>${x[0]}</small></button>`).join("")}</div>
 <div class="focus"><span class="note">${X.wfocus}</span><h3>${w[0]}</h3><p>${hl(w[1])}</p></div>
@@ -463,10 +526,10 @@ function render(){renderGoals();renderMind();renderOverview();renderTraining();r
 
 const ch=$("chart");
 function drawChart(){const W=ch.clientWidth,H=ch.clientHeight;if(!W)return;const l=40,r=14,t=16,b=28;
-const lo=3.3,hi=5.5,y=v=>t+(H-t-b)*(1-(v-lo)/(hi-lo)),x=i=>l+(W-l-r)*i/11;
+const _t=MT.tgt.map((_,i)=>tgtOf(i)),_d=dupr.map(d=>d.v),lo=Math.min(3.3,Math.floor((Math.min(..._t,..._d)-0.2)*2)/2),hi=Math.max(5.5,Math.ceil((Math.max(..._t,..._d)+0.1)*2)/2),y=v=>t+(H-t-b)*(1-(v-lo)/(hi-lo)),x=i=>l+(W-l-r)*i/11;
 let s=`<svg viewBox="0 0 ${W} ${H}" font-size="12" font-family="inherit">`;
-[3.5,4,4.5,5].forEach(v=>{s+=`<line x1="${l}" x2="${W-r}" y1="${y(v)}" y2="${y(v)}" stroke="currentColor" opacity=".1"/><text x="${l-8}" y="${y(v)+4}" text-anchor="end" fill="currentColor" opacity=".55">${v.toFixed(1)}</text>`});
-s+=`<polyline points="${MT.tgt.map((v,i)=>x(i)+","+y(v)).join(" ")}" fill="none" stroke="currentColor" stroke-opacity=".35" stroke-width="1.5" stroke-dasharray="5 5"/>`;
+(()=>{const a=[];for(let v=Math.ceil(lo*2)/2;v<=hi-0.25;v+=0.5)a.push(v);return a})().forEach(v=>{s+=`<line x1="${l}" x2="${W-r}" y1="${y(v)}" y2="${y(v)}" stroke="currentColor" opacity=".1"/><text x="${l-8}" y="${y(v)+4}" text-anchor="end" fill="currentColor" opacity=".55">${v.toFixed(1)}</text>`});
+s+=`<polyline points="${MT.tgt.map((_,i)=>x(i)+","+y(tgtOf(i))).join(" ")}" fill="none" stroke="currentColor" stroke-opacity=".35" stroke-width="1.5" stroke-dasharray="5 5"/>`;
 [0,3,6,9,11].forEach(i=>{s+=`<text x="${x(i)}" y="${H-8}" text-anchor="middle" fill="currentColor" opacity=".55">${esc(U.mShort(MT.mo[i]))}</text>`});
 if(dupr.length){const s0=new Date(2026,11,1).getTime(),span=334*864e5;
 const pts=dupr.map(d=>[l+(W-l-r)*Math.min(1,Math.max(0,(new Date(d.d).getTime()-s0)/span)),y(Math.min(hi,Math.max(lo,d.v)))]);
@@ -484,7 +547,7 @@ $("dUndo").addEventListener("click",async()=>{if(!dupr.length)return;
 if(db){const last=dupr[dupr.length-1];if(last.id){try{await duprCol().doc(last.id).delete()}catch(e){say("s_err")}}return}
 dupr.pop();aput("dupr",dupr);renderOverview()});
 $("share").addEventListener("click",()=>{const last=dupr.length?dupr[dupr.length-1]:null;
-const txt=[U.shareHead.replace(/Stephany/g,aname()),`${U.shareMonth}: M${cur+1} ${mLabel(cur)} ${L.M[cur].t}`,`DUPR: ${last?Number(last.v).toFixed(3):"—"} / ${U.tgt} ${MT.tgt[cur]}`,`${X.k5}: ${wkDone(cur,wk)}/${L.WEEK.length}`,`${U.shareKpi}: ${kDone(cur)}/${L.M[cur].k.length}`,notes[cur]?`${U.notes}: ${notes[cur]}`:""].filter(Boolean).join("\n");
+const txt=[U.shareHead.replace(/Stephany/g,aname()),`${U.shareMonth}: M${cur+1} ${mLabel(cur)} ${L.M[cur].t}`,`DUPR: ${last?Number(last.v).toFixed(3):"—"} / ${U.tgt} ${tgtOf(cur)}`,`${X.k5}: ${wkDone(cur,wk)}/${L.WEEK.length}`,`${U.shareKpi}: ${kDone(cur)}/${L.M[cur].k.length}`,notes[cur]?`${U.notes}: ${notes[cur]}`:""].filter(Boolean).join("\n");
 const msg=$("shareMsg");try{navigator.clipboard.writeText(txt).then(()=>msg.textContent=U.copied,()=>msg.textContent=U.nocopy)}catch(e){msg.textContent=U.nocopy}});
 
 document.querySelectorAll("#lang button").forEach(b=>b.addEventListener("click",()=>setLang(b.dataset.l)));
@@ -508,7 +571,7 @@ document.title="Pro Plan："+aname();renderAth();
 if(db)subscribe();else{checks=aget("checks",{});notes=aget("notes",{});dupr=aget("dupr",[]);rating=aget("rating",{});render()}}
 function renderAth(){const s=$("ath");s.innerHTML=athletes.map(a=>`<option value="${esc(a.id)}" ${a.id===aid?"selected":""}>${esc(a.name)}</option>`).join("")+(FB&&(FB.role==="owner"||FB.role==="editor")?`<option value="__add">${esc(X.addAth)}</option>`:"");s.disabled=athletes.length<2&&!(FB&&(FB.role==="owner"||FB.role==="editor"));
 $("addN").placeholder=X.addPh;$("addOk").textContent=X.addOk;$("addX").textContent=X.cancel}
-$("ath").addEventListener("change",e=>{const v=e.target.value;if(v==="__add"){$("addF").hidden=false;$("addN").focus();e.target.value=aid;return}switchAth(v)});
+$("ath").addEventListener("change",e=>{const v=e.target.value;if(v==="__add"){e.target.value=aid;openSetup(null);return}switchAth(v)});
 $("addX").addEventListener("click",()=>{$("addF").hidden=true;$("addN").value=""});
 $("addF").addEventListener("submit",async e=>{e.preventDefault();const name=$("addN").value.trim().slice(0,30);if(!name)return;const g=$("addG").value.trim().toLowerCase();
 if(g&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(g))return;
@@ -551,10 +614,13 @@ $("who").hidden=false;$("whoE").textContent=FB.email;renderMem();
 if(FB.role==="owner"){$("memB").hidden=false;db.doc("config/access").onSnapshot(s=>{const d=s.exists?s.data()||{}:{};access={editors:(d.editors||[]).map(String),viewers:(d.viewers||[]).map(String)};renderMem()},e=>{})}
 const staff=FB.role!=="athlete";let migrated=false;
 (staff?db.collection("athletes"):db.collection("athletes").where("emails","array-contains",FB.email)).onSnapshot(async q=>{
-let l=q.docs.map(x=>{const v=x.data()||{};return{id:x.id,name:String(v.name||x.id),emails:Array.isArray(v.emails)?v.emails.map(String):[]}}).sort((a,b)=>a.name.localeCompare(b.name));
+let l=q.docs.map(x=>{const v=x.data()||{};return{id:x.id,name:String(v.name||x.id),emails:Array.isArray(v.emails)?v.emails.map(String):[],base:Number(v.base)||0,focus:Array.isArray(v.focus)?v.focus.map(Number):[],fnote:String(v.fnote||""),tp:String(v.tp||"")}}).sort((a,b)=>a.name.localeCompare(b.name));
 if(!l.length&&FB.role==="owner"&&!migrated){migrated=true;let old=[{id:"stephany",name:"Stephany"}];try{const s=await db.doc("shared/athletes").get();const d=s.exists?s.data()||{}:{};if(Array.isArray(d.list)&&d.list.length)old=d.list}catch(e){}
 for(const a of old){try{await db.doc("athletes/"+a.id).set({name:String(a.name),emails:[]})}catch(e){}}return}
-athletes=l;if(!athletes.length){$("ath").innerHTML="";return}
+athletes=l;
+let qMiss=false;if(qa&&!qaDone){qaDone=true;const hit=athletes.find(a=>a.id===qa||a.tp===qa);if(hit){aid=hit.id;subOnce=false}else qMiss=true}
+if(qMiss&&(FB.role==="owner"||FB.role==="editor"))setTimeout(()=>openSetup(null),0);
+if(!athletes.length){$("ath").innerHTML="";return}
 if(pendingAid&&athletes.some(a=>a.id===pendingAid)){const p=pendingAid;pendingAid=null;switchAth(p)}else if(!athletes.some(a=>a.id===aid)||!subOnce){subOnce=true;switchAth(athletes.some(a=>a.id===aid)?aid:athletes[0].id)}else{renderAth();document.title="Pro Plan："+aname();renderPros()}
 renderMem()},e=>{});
 if(FB.role==="viewer")lockRO();
